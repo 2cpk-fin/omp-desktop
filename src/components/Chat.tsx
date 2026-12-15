@@ -236,7 +236,7 @@ export function Chat() {
                 <div className="chat-recent">
                   <div className="section-label">Recent sessions</div>
                   {recent.map((x) => (
-                    <button key={x.path} className="row" title={x.title} onClick={() => void store.switchSession(x.path)}>
+                    <button key={x.path} className="row" title={x.title} onClick={() => void store.openSession(store.cwd, x.path)}>
                       <span className="truncate grow">{x.title}</span>
                       <span className="muted num">{timeAgo(x.modified)}</span>
                     </button>

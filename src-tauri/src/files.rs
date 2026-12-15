@@ -186,6 +186,64 @@ fn trash_guard(path: &Path, home: &Path) -> Result<PathBuf, String> {
     Ok(resolved)
 }
 
+/// Copies a folder tree to a new place inside the home folder, following symlinks. Fails when `to` exists.
+#[tauri::command]
+pub fn copy_dir(from: String, to: String) -> Result<(), String> {
+    copy_dir_in(Path::new(&from), Path::new(&to), Path::new(&home()?))
+}
+
+fn copy_dir_in(from: &Path, to: &Path, home: &Path) -> Result<(), String> {
+    if !to.is_absolute() || to.components().any(|c| c == std::path::Component::ParentDir) {
+        return Err(format!("{} is not an absolute path without ..", to.display()));
+    }
+    if fs::symlink_metadata(to).is_ok() {
+        return Err(format!("{} already exists", to.display()));
+    }
+    let src = fs::canonicalize(from).map_err(|e| format!("{}: {e}", from.display()))?;
+    if !src.is_dir() {
+        return Err(format!("{} is not a folder", from.display()));
+    }
+    // `to` does not exist yet, so resolve its nearest existing ancestor.
+    let mut base = to.parent();
+    while let Some(p) = base.filter(|p| !p.exists()) {
+        base = p.parent();
+    }
+    let base = fs::canonicalize(base.ok_or_else(|| format!("{} has no existing parent", to.display()))?).map_err(|e| e.to_string())?;
+    let home = fs::canonicalize(home).map_err(|e| format!("cannot resolve the home folder: {e}"))?;
+    if !base.starts_with(&home) {
+        return Err(format!("{} is outside the home folder", to.display()));
+    }
+    if base.starts_with(&src) {
+        return Err(format!("{} is inside {}", to.display(), from.display()));
+    }
+    let result = copy_tree(&src, to, 0);
+    if result.is_err() {
+        // Leave nothing half-copied behind; `to` did not exist before.
+        let _ = fs::remove_dir_all(to);
+    }
+    result
+}
+
+fn copy_tree(from: &Path, to: &Path, depth: usize) -> Result<(), String> {
+    // A symlink that points back up the tree would recurse forever.
+    if depth > 32 {
+        return Err(format!("{} is nested too deeply (a symlink loop?)", from.display()));
+    }
+    fs::create_dir_all(to).map_err(|e| format!("{}: {e}", to.display()))?;
+    for entry in fs::read_dir(from).map_err(|e| format!("{}: {e}", from.display()))? {
+        let entry = entry.map_err(|e| format!("{}: {e}", from.display()))?;
+        let (src, dst) = (entry.path(), to.join(entry.file_name()));
+        // fs::metadata follows symlinks.
+        let meta = fs::metadata(&src).map_err(|e| format!("{}: {e}", src.display()))?;
+        if meta.is_dir() {
+            copy_tree(&src, &dst, depth + 1)?;
+        } else {
+            fs::copy(&src, &dst).map_err(|e| format!("{}: {e}", src.display()))?;
+        }
+    }
+    Ok(())
+}
+
 fn modified_ms(path: &Path) -> u64 {
     fs::metadata(path)
         .and_then(|m| m.modified())
@@ -277,6 +335,40 @@ mod tests {
         for (i, r) in results.iter().enumerate() {
             assert!(r.is_err(), "case {i} should be rejected: {r:?}");
         }
+    }
+
+    #[test]
+    fn copy_dir_follows_links_and_guards() {
+        let root = std::env::temp_dir().join(format!("omp-desktop-copy-{}", std::process::id()));
+        let home = root.join("home");
+        let src = root.join("src");
+        fs::create_dir_all(src.join("refs")).unwrap();
+        fs::create_dir_all(&home).unwrap();
+        fs::write(src.join("SKILL.md"), "skill").unwrap();
+        fs::write(src.join("refs/a.md"), "a").unwrap();
+        fs::write(root.join("linked.md"), "linked").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(root.join("linked.md"), src.join("link.md")).unwrap();
+        let dest = home.join(".omp/agent/skills/x");
+        let first = copy_dir_in(&src, &dest, &home);
+        let again = copy_dir_in(&src, &dest, &home);
+        let outside = copy_dir_in(&src, &root.join("out"), &home);
+        let missing = copy_dir_in(&root.join("nope"), &home.join("y"), &home);
+        let dotdot = copy_dir_in(&src, &home.join("a/../../out2"), &home);
+        let read = |p: &str| fs::read_to_string(dest.join(p)).ok();
+        let copied = (read("SKILL.md"), read("refs/a.md"), read("link.md"), fs::symlink_metadata(dest.join("link.md")).map(|m| m.is_symlink()).ok());
+        let out_exists = root.join("out").exists();
+        fs::remove_dir_all(&root).unwrap();
+        first.unwrap();
+        assert_eq!(copied.0.as_deref(), Some("skill"));
+        assert_eq!(copied.1.as_deref(), Some("a"));
+        #[cfg(unix)]
+        assert_eq!((copied.2.as_deref(), copied.3), (Some("linked"), Some(false)));
+        assert!(again.unwrap_err().contains("already exists"));
+        assert!(outside.unwrap_err().contains("outside the home folder"));
+        assert!(!out_exists);
+        assert!(missing.is_err());
+        assert!(dotdot.is_err());
     }
 
     #[test]

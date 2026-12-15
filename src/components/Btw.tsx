@@ -134,7 +134,7 @@ export function Btw() {
   const sendInject = async (id: string) => {
     const text = injects[id];
     setInjects(({ [id]: _, ...rest }) => rest);
-    await store.submit(text, []);
+    await store.active.submit(text, []);
   };
 
   const newTopic = () => {

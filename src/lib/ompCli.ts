@@ -37,5 +37,7 @@ export const readText = (path: string) => invoke<string>("read_text", { path });
 /** Creates parent folders as needed. */
 export const writeText = (path: string, content: string) => invoke<void>("write_text", { path, content });
 export const listDir = (path: string) => invoke<DirEntry[]>("list_dir", { path });
+/** Copies a folder tree, following symlinks. Rejects when `to` exists or is outside the home folder. */
+export const copyDir = (from: string, to: string) => invoke<void>("copy_dir", { from, to });
 
 export const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));

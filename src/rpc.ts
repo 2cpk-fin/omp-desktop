@@ -1,5 +1,6 @@
-// Client side of `omp --mode rpc-ui`: the Rust side relays frames, this side
-// correlates command responses by id and hands every other frame to `onFrame`.
+// Client side of `omp --mode rpc-ui`: the Rust side relays the frames of every omp
+// process, each `Omp` here owns one process, correlates its command responses by id
+// and hands every other frame to `onFrame`.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { OmpFrame } from "./types";
@@ -16,7 +17,7 @@ type RawFrame = {
   supportedProtocolVersions?: number[];
 };
 
-type Relayed<T> = { generation: number; frame: T };
+type Relayed<T> = { id: number; frame: T };
 type Waiter<T> = { resolve(value: T): void; reject(e: Error): void };
 
 export class RpcError extends Error {
@@ -26,7 +27,28 @@ export class RpcError extends Error {
 }
 
 export class Omp {
-  private generation = 0;
+  private static running = new Map<number, Omp>();
+  // Starts from the clock so a reloaded webview never reuses the id of a process that is still shutting down.
+  private static lastId = Date.now();
+  private static listening = Promise.all([
+    listen<Relayed<RawFrame>>("omp-frame", ({ payload }) => Omp.running.get(payload.id)?.dispatch(payload.frame)),
+    listen<Relayed<string>>("omp-stderr", ({ payload }) => {
+      const stderr = Omp.running.get(payload.id)?.stderr;
+      if (stderr && stderr.push(payload.frame) > 200) stderr.shift();
+    }),
+    listen<number>("omp-exit", ({ payload }) => {
+      const omp = Omp.running.get(payload);
+      if (!omp) return;
+      omp.forget();
+      omp.failAll(new RpcError("omp exited"));
+      omp.onExit();
+    }),
+    // Processes started before a webview reload have no client left.
+    invoke("omp_stop", { id: null }),
+  ]);
+
+  /** The id of this client's process; 0 while it has none. */
+  private id = 0;
   private seq = 0;
   private pending = new Map<string, Waiter<unknown>>();
   private ready?: Waiter<RawFrame>;
@@ -34,27 +56,9 @@ export class Omp {
   onFrame: (f: OmpFrame) => void = () => {};
   onExit: () => void = () => {};
 
-  private listening = Promise.all([
-    listen<Relayed<RawFrame>>("omp-frame", ({ payload }) => {
-      if (this.accept(payload.generation)) this.dispatch(payload.frame);
-    }),
-    listen<Relayed<string>>("omp-stderr", ({ payload }) => {
-      if (!this.accept(payload.generation)) return;
-      this.stderr.push(payload.frame);
-      if (this.stderr.length > 200) this.stderr.shift();
-    }),
-    listen<number>("omp-exit", ({ payload }) => {
-      if (payload !== this.generation) return;
-      this.failAll(new RpcError("omp exited"));
-      this.onExit();
-    }),
-  ]);
-
-  // Generations only grow, so a newer one means the process omp_start is still returning.
-  private accept(generation: number) {
-    if (generation < this.generation) return false;
-    this.generation = generation;
-    return true;
+  private forget() {
+    Omp.running.delete(this.id);
+    this.id = 0;
   }
 
   private failAll(error: Error) {
@@ -64,13 +68,17 @@ export class Omp {
     this.ready = undefined;
   }
 
+  /** Starts the process, replacing the one this client had. */
   async start(cwd: string, args: string[] = []) {
-    await this.listening;
-    this.failAll(new RpcError("omp restarted"));
+    await Omp.listening;
+    this.stop();
     this.stderr.length = 0;
     const ready = Promise.withResolvers<RawFrame>();
     this.ready = ready;
-    this.accept(await invoke<number>("omp_start", { cwd, args }));
+    // Registered before the process exists, so its first frame already finds this client.
+    const id = (this.id = ++Omp.lastId);
+    Omp.running.set(id, this);
+    await invoke("omp_start", { id, cwd, args });
     const frame = await ready.promise;
     if (frame.supportedProtocolVersions?.includes(2)) {
       await this.call({ type: "negotiate_protocol", protocolVersion: 2 });
@@ -82,11 +90,13 @@ export class Omp {
 
   stop() {
     this.failAll(new RpcError("omp stopped"));
-    return invoke("omp_stop");
+    if (!this.id) return;
+    void invoke("omp_stop", { id: this.id });
+    this.forget();
   }
 
   send(frame: Command) {
-    return invoke<void>("omp_send", { line: JSON.stringify(frame) });
+    return invoke<void>("omp_send", { id: this.id, line: JSON.stringify(frame) });
   }
 
   /** Sends a command and resolves with its response `data`; `T` is the documented payload. */

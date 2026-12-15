@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { ChevronRight, CircleAlert, Folder, FolderOpen, FolderPlus, LogIn, Pencil, Plus, RefreshCw, Search, Settings } from "lucide-react";
-import { store, useStore, type SessionInfo } from "../store";
+import { ChevronRight, CircleAlert, Folder, FolderOpen, FolderPlus, LogIn, Pencil, Plus, RefreshCw, Search, Settings, Snowflake } from "lucide-react";
+import { store, useStore, type Session, type SessionInfo } from "../store";
 
 type ProjectInfo = { path: string; name: string; sessions: number; modified: number };
 type Loaded = { sessions?: SessionInfo[]; error?: string };
 
-const BUSY = "Wait for the current run to finish";
 const OFFLINE = "omp is not running";
 const FILTER_AT = 8;
+const COLD_AFTER_MS = 60 * 60 * 1000;
+const COLD = "Cold: nothing happened here for over an hour";
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -19,6 +20,14 @@ function timeAgo(ms: number) {
   if (min < 60) return `${min}m`;
   if (min < 1440) return `${Math.round(min / 60)}h`;
   return `${Math.round(min / 1440)}d`;
+}
+
+/** The mark for sessions that have an omp process: waiting for an answer, working, or finished out of sight. */
+function liveMark(sessions: Session[]): ReactNode {
+  if (sessions.some((x) => x.mark === "asking")) return <span className="dot warn" role="img" aria-label="Waiting for your answer" title="Waiting for your answer" />;
+  if (sessions.some((x) => x.mark === "working")) return <span className="spinner sm" role="status" aria-label="Working" />;
+  if (sessions.some((x) => x !== store.active)) return <span className="dot ok" role="img" aria-label="Finished" title="Finished" />;
+  return null;
 }
 
 async function pickFolder() {
@@ -86,6 +95,12 @@ export function Projects() {
   const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
   const [query, setQuery] = useState("");
   const [renaming, setRenaming] = useState(false);
+  // Ages and the cold mark move with the clock, not with omp.
+  const [, setNow] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
   const loadProjects = () =>
     invoke<ProjectInfo[]>("list_projects").then(
@@ -163,8 +178,7 @@ export function Projects() {
         <button
           className="icon-btn sm"
           aria-label="Open folder"
-          title={s.streaming ? BUSY : "Open folder"}
-          disabled={s.streaming}
+          title="Open folder"
           onClick={() => void pickFolder()}
         >
           <FolderPlus size={14} strokeWidth={1.75} />
@@ -246,15 +260,16 @@ export function Projects() {
                   <ChevronRight className="proj-chevron" size={14} strokeWidth={1.75} aria-hidden />
                   <Folder size={14} strokeWidth={1.75} aria-hidden />
                   <span className="truncate grow">{p.name}</span>
-                  <span className="proj-meta num">{isCurrent ? "Open" : timeAgo(p.modified)}</span>
+                  {(!isCurrent && liveMark(s.live.filter((x) => x.cwd === p.path))) || (
+                    <span className="proj-meta num">{isCurrent ? "Open" : timeAgo(p.modified)}</span>
+                  )}
                 </button>
                 {!isCurrent && (
                   <div className="row-actions">
                     <button
                       className="icon-btn sm"
                       aria-label={`Switch to ${p.name}`}
-                      title={s.streaming ? BUSY : `Switch to ${p.name}`}
-                      disabled={s.streaming}
+                      title={`Switch to ${p.name}`}
                       onClick={() => void s.open(p.path)}
                     >
                       <LogIn size={14} strokeWidth={1.75} />
@@ -285,7 +300,7 @@ export function Projects() {
                   {state.sessions?.map((x) => {
                     const isActive = isCurrent && x.path === current;
                     const title = (isActive && s.state.sessionName) || x.title || "New session";
-                    const blocked = s.streaming ? BUSY : isCurrent && !s.connected ? OFFLINE : "";
+                    const cold = Date.now() - x.modified > COLD_AFTER_MS;
                     if (isActive && renaming)
                       return (
                         <li key={x.path} className="proj-session-edit">
@@ -305,15 +320,15 @@ export function Projects() {
                           className="row proj-session"
                           data-nav
                           aria-current={isActive || undefined}
-                          disabled={!!blocked && !isActive}
-                          title={blocked && !isActive ? `${title}\n${blocked}` : title}
+                          title={title}
                           onClick={() => void s.openSession(p.path, x.path)}
                         >
                           <span className="truncate grow">{title}</span>
-                          {isActive && s.streaming ? (
-                            <span className="spinner sm" role="status" aria-label="Working" />
-                          ) : (
-                            <span className="proj-meta num">{x.title ? timeAgo(x.modified) : "Unsaved"}</span>
+                          {liveMark(s.live.filter((l) => l.state.sessionFile === x.path)) || (
+                            <span className="proj-meta num" title={cold ? COLD : undefined}>
+                              {cold && <Snowflake size={12} strokeWidth={1.75} aria-label="Cold" />}
+                              {x.title ? timeAgo(x.modified) : "Unsaved"}
+                            </span>
                           )}
                         </button>
                         {isActive && s.connected && (

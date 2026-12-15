@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, ArrowUpToLine, CornerDownRight, ImagePlus, ListEnd, Square, SquareTerminal, X } from "lucide-react";
+import { ArrowUp, ArrowUpToLine, CornerDownRight, ImagePlus, ListEnd, Mic, Square, SquareTerminal, X } from "lucide-react";
+import { isMac, MOD, mod } from "../lib/platform";
+import { setSetting, settings } from "../settings/schema";
 import { useStore } from "../store";
 import type { ImageBlock } from "../types";
 import { ModelControls } from "./ModelControls";
+import { tabSectionId } from "./settings/sections";
 
 type Ghost = { text: string; suffix: string };
+
+const VOICE_KEY = `${MOD}${isMac ? "⇧" : "Shift+"}D`;
+const VOICE_STATE = { starting: "Getting the speech model ready", recording: "Listening", transcribing: "Writing it down" };
+const MIC_HINT = "Allow the microphone for OMP Desktop in System Settings > Privacy & Security > Microphone.";
+/** Whisper large-v3-turbo understands 99 languages; omp's default dictation model covers 25 European ones. */
+const MULTILINGUAL = "local/whisper-large-v3-turbo";
 
 function readImage(file: File): Promise<ImageBlock> {
   const { promise, resolve, reject } = Promise.withResolvers<ImageBlock>();
@@ -74,6 +83,36 @@ export function Composer() {
   const input = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  /** The draft when the capture started; the spoken text goes after it. */
+  const base = useRef<{ id: string; text: string; heard: boolean } | null>(null);
+  const [slow, setSlow] = useState(false);
+  const [silent, setSilent] = useState<string | null>(null);
+  const [enabling, setEnabling] = useState(false);
+
+  const d = s.active.dictation;
+  const capturing = !!d && d.state !== "done";
+  const starting = d?.state === "starting";
+  const voiceOff = d?.state === "done" && !!d.error?.includes("stt.enabled");
+  const voiceError = d?.state === "done" && !voiceOff ? d.error : undefined;
+
+  useEffect(() => {
+    const b = base.current;
+    if (!b || d?.id !== b.id) return;
+    if (d.state === "recording") b.heard = true;
+    const spoken = d.error ? "" : d.text.trim();
+    setText(spoken ? (!b.text || /\s$/.test(b.text) ? b.text + spoken : `${b.text} ${spoken}`) : b.text);
+    if (d.state !== "done") return;
+    // The end frame settles the capture once; the stop response repeats its text and is never applied.
+    base.current = null;
+    if (b.heard && !spoken && !d.error) setSilent(d.id);
+  }, [d]);
+
+  useEffect(() => {
+    setSlow(false);
+    if (!starting) return;
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(timer);
+  }, [starting, d?.id]);
 
   useEffect(() => {
     if (!s.composer.version) return;
@@ -137,15 +176,63 @@ export function Composer() {
   };
 
   const shell = text.startsWith("!") && !images.length;
-  const canSend = s.connected && (!!text.trim() || images.length > 0);
+  const canSend = s.connected && !capturing && (!!text.trim() || images.length > 0);
 
   const send = (followUp = false) => {
     const message = text.trim();
-    if (!message && !images.length) return;
+    if (capturing || (!message && !images.length)) return;
     if (message) history.current.push(message);
-    void s.submit(message, images, followUp);
+    void s.active.submit(message, images, followUp);
     setText("");
     setImages([]);
+  };
+
+  const dictate = () => {
+    if (capturing) return void s.active.stopDictation();
+    const id = crypto.randomUUID();
+    base.current = { id, text, heard: false };
+    setSilent(null);
+    void s.active.startDictation(id);
+    input.current?.focus();
+  };
+
+  // A running omp reads these settings at each start, so no restart is needed.
+  const enableVoice = async () => {
+    setEnabling(true);
+    try {
+      if (!settings.get("stt.enabled")) await settings.load(s.cwd);
+      const roles = settings.get("modelRoles");
+      const chosen = (roles?.value as Record<string, string> | undefined)?.dictation;
+      // A dictation model the user picked stays; the default one gets swapped for a model that hears any language.
+      if (!chosen || chosen === "local/fluid-speech-pro") {
+        // A record setting is written whole: start from the global layer or other entries are lost.
+        await setSetting("modelRoles", { ...(roles?.globalValue as Record<string, string> | undefined), dictation: MULTILINGUAL });
+        // omp lets Whisper detect the spoken language when stt.language is empty.
+        await setSetting("stt.language", "");
+      }
+      await setSetting("stt.enabled", true);
+      dictate();
+    } catch (e) {
+      s.toast("error", `Could not turn on voice input: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setEnabling(false);
+    }
+  };
+
+  const onVoiceKey = (e: React.KeyboardEvent) => {
+    if (mod(e) && e.shiftKey && !e.altKey && e.code === "KeyD") {
+      if (s.connected) dictate();
+    } else if (e.key === "Escape" && (d?.state === "starting" || d?.state === "recording")) {
+      void s.active.stopDictation();
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const dismissVoice = () => {
+    setSilent(null);
+    s.active.dropDictation();
+    input.current?.focus();
   };
 
   const complete = (name: string) => {
@@ -194,7 +281,7 @@ export function Composer() {
       send(e.altKey);
     } else if (e.key === "Escape" && s.streaming) {
       e.preventDefault();
-      void s.abort();
+      void s.active.abort();
     } else if (e.key === "ArrowUp" && !text && history.current.length) {
       e.preventDefault();
       setText(history.current[history.current.length - 1]);
@@ -209,7 +296,7 @@ export function Composer() {
   };
 
   return (
-    <div className="composer">
+    <div className="composer" onKeyDownCapture={onVoiceKey}>
       <Queue />
       <div
         className={`composer-box${dragging ? " dragging" : ""}${shell ? " shell" : ""}`}
@@ -288,6 +375,7 @@ export function Composer() {
             value={text}
             rows={1}
             disabled={!s.connected}
+            readOnly={capturing}
             aria-label="Message"
             aria-controls={menuOpen ? "composer-slash" : undefined}
             aria-activedescendant={menuOpen ? `composer-cmd-${active}` : undefined}
@@ -321,6 +409,34 @@ export function Composer() {
             </div>
           )}
         </div>
+        <div className="composer-voice" aria-live="polite">
+          {voiceOff ? (
+            <>
+              <span className="composer-voice-text">
+                Voice input is off. Turning it on downloads a speech model of about 600 MB that understands any language. Your audio stays on this computer.
+              </span>
+              <button className="btn sm" autoFocus disabled={enabling} onClick={() => void enableVoice()}>
+                Turn on voice input
+              </button>
+            </>
+          ) : voiceError ? (
+            <span className="composer-voice-text error">
+              Voice input stopped: {voiceError}
+              {/microphone|permission|denied|not authori[sz]ed/i.test(voiceError) && <span className="composer-voice-hint">{MIC_HINT}</span>}
+            </span>
+          ) : silent && silent === d?.id ? (
+            <span className="composer-voice-text">
+              No speech was heard.<span className="composer-voice-hint">{MIC_HINT}</span>
+            </span>
+          ) : starting && slow ? (
+            <span className="composer-voice-text">The first use downloads the speech model, which can take a few minutes.</span>
+          ) : null}
+          {(voiceOff || voiceError || (silent && silent === d?.id)) && (
+            <button className="icon-btn sm" aria-label="Dismiss" title="Dismiss" onClick={dismissVoice}>
+              <X size={14} strokeWidth={1.75} />
+            </button>
+          )}
+        </div>
         <div className="composer-foot">
           <input
             ref={file}
@@ -342,10 +458,42 @@ export function Composer() {
           >
             <ImagePlus size={16} strokeWidth={1.75} />
           </button>
+          <button
+            className="icon-btn composer-mic"
+            aria-label="Voice input"
+            aria-pressed={capturing}
+            aria-keyshortcuts={isMac ? "Meta+Shift+D" : "Control+Shift+D"}
+            title={!s.connected ? "Connect to omp to use voice input" : capturing ? "Stop voice input (Esc)" : `Voice input (${VOICE_KEY})`}
+            disabled={!s.connected}
+            onClick={dictate}
+          >
+            <Mic size={16} strokeWidth={1.75} />
+          </button>
+          <span className="composer-voice-state" role="status">
+            {d && d.state !== "done" && (
+              <>
+                <span className={`dot${d.state === "recording" ? " busy" : ""}`} aria-hidden="true" />
+                {VOICE_STATE[d.state]}
+              </>
+            )}
+          </span>
+          {capturing && (
+            <button
+              className="btn quiet sm"
+              title="Change the speech language in Settings"
+              onClick={() => s.openSettings(tabSectionId(settings.get("stt.language")?.tab ?? "internal"), "stt.language")}
+            >
+              Language
+            </button>
+          )}
           <ModelControls />
           <span className="grow" />
           <span className="composer-hint" aria-hidden="true">
-            {ghostSuffix ? (
+            {capturing ? (
+              <>
+                <kbd className="kbd">Esc</kbd> stop listening
+              </>
+            ) : ghostSuffix ? (
               <>
                 <kbd className="kbd">Tab</kbd> accept
               </>
@@ -360,7 +508,7 @@ export function Composer() {
             )}
           </span>
           {s.streaming ? (
-            <button className="composer-send stop" aria-label="Stop" title="Stop the run (Esc)" onClick={() => void s.abort()}>
+            <button className="composer-send stop" aria-label="Stop" title="Stop the run (Esc)" onClick={() => void s.active.abort()}>
               <Square size={12} strokeWidth={1.75} fill="currentColor" />
             </button>
           ) : (

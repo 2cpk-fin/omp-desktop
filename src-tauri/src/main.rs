@@ -29,6 +29,7 @@ fn main() {
             files::list_projects,
             files::stat_paths,
             files::trash_path,
+            files::copy_dir,
             cli::omp_cli,
         ])
         .run(tauri::generate_context!())

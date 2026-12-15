@@ -154,7 +154,7 @@ export function App() {
                 <div className="notice bad">
                   <b>omp is not running</b>
                   <pre className="selectable">{s.startError}</pre>
-                  <button className="btn sm" onClick={() => void s.open(s.cwd)}>
+                  <button className="btn sm" onClick={() => void s.restart()}>
                     Restart omp
                   </button>
                 </div>

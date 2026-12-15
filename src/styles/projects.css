@@ -29,7 +29,7 @@
 /* Row with an action button that appears on hover or focus, over the meta text. */
 .proj-item { position: relative; display: flex; min-width: 0; }
 .proj-item > .row-actions { position: absolute; right: var(--s-1); top: 50%; transform: translateY(-50%); }
-.proj-item:has(.row-actions):is(:hover, :focus-within) :is(.proj-meta, .spinner) { visibility: hidden; }
+.proj-item:has(.row-actions):is(:hover, :focus-within) :is(.proj-meta, .spinner, .dot) { visibility: hidden; }
 
 .proj-row { font-weight: 500; }
 .proj-row.current { color: var(--text); }
@@ -38,7 +38,7 @@
 .proj-row svg:not(.proj-chevron) { color: var(--text-3); }
 .proj-row.current svg:not(.proj-chevron) { color: var(--accent); }
 
-.proj-meta { flex: none; color: var(--text-3); font-size: var(--fs-xs); }
+.proj-meta { flex: none; display: inline-flex; align-items: center; gap: var(--s-1); color: var(--text-3); font-size: var(--fs-xs); }
 
 .proj-sessions { display: flex; flex-direction: column; gap: 1px; padding: 2px 0 var(--s-2); }
 .proj-session { padding-left: 30px; }

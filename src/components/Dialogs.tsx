@@ -575,7 +575,7 @@ export function Dialogs() {
     }
   }, [open]);
   if (!r) return null;
-  const reply: Reply = (payload) => store.answer(r, payload);
+  const reply: Reply = (payload) => store.active.answer(r, payload);
   const cancel = () => reply(r.method === "confirm" ? { confirmed: false } : { cancelled: true });
   const title = r.title ? stripAnsi(r.title) : r.approval ? "Permission needed" : r.method === "form" || r.method === "ask" ? "omp asks" : "omp needs an answer";
   return (

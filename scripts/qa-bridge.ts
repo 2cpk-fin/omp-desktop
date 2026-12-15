@@ -290,6 +290,32 @@ function trashPath(p: string): null {
   return null;
 }
 
+// Mirrors files.rs copy_dir: `to` must be new, absolute, without `..` and inside home; symlinks are followed.
+function copyDir(from: string, to: string): null {
+  if (!path.isAbsolute(to) || to.split(/[\\/]/).includes("..")) throw `${to} is not an absolute path without ..`;
+  if (fs.lstatSync(to, { throwIfNoEntry: false })) throw `${to} already exists`;
+  let src: string;
+  try {
+    src = fs.realpathSync(from);
+  } catch (e) {
+    throw fail(from, e);
+  }
+  if (!fs.statSync(src).isDirectory()) throw `${from} is not a folder`;
+  let base = path.dirname(to);
+  while (!fs.existsSync(base)) base = path.dirname(base);
+  base = fs.realpathSync(base);
+  const home = fs.realpathSync(os.homedir());
+  if (base !== home && !base.startsWith(home + path.sep)) throw `${to} is outside the home folder`;
+  if (base === src || base.startsWith(src + path.sep)) throw `${to} is inside ${from}`;
+  try {
+    fs.cpSync(src, to, { recursive: true, dereference: true, errorOnExist: true, force: false });
+  } catch (e) {
+    fs.rmSync(to, { recursive: true, force: true });
+    throw fail(to, e);
+  }
+  return null;
+}
+
 // ---- path plugin ----
 
 const DIRS: Record<number, () => string> = { 12: os.tmpdir, 13: () => CONFIG_DIR, 21: os.homedir };
@@ -326,8 +352,7 @@ type Args = {
 };
 
 export function start(port = 1421): { url: string; stop(): void } {
-  let generation = 0;
-  let omp: ChildProcess | undefined;
+  const omps = new Map<number, ChildProcess>();
   const stopping = new Set<ChildProcess>();
   const ptys = new Map<number, Bun.Subprocess>();
   let nextPty = 0;
@@ -351,34 +376,41 @@ export function start(port = 1421): { url: string; stop(): void } {
     });
   };
 
-  function ompStart({ cwd, args }: { cwd: string; args: string[] }) {
-    if (omp) stopOmp(omp);
-    omp = undefined;
+  function ompStop({ id }: { id?: number | null }) {
+    for (const [key, child] of omps) {
+      if (id != null && key !== id) continue;
+      omps.delete(key);
+      stopOmp(child);
+    }
+    return null;
+  }
+
+  function ompStart({ id, cwd, args }: { id: number; cwd: string; args: string[] }) {
     if (!isDir(cwd)) throw `${cwd} no longer exists. Open another folder.`;
     const bin = process.env.OMP_BIN ?? "omp";
     if (!Bun.which(bin)) throw `cannot start \`${bin}\`: not found on PATH`;
-    const gen = ++generation;
     const child = nodeSpawn(bin, ["--mode", "rpc-ui", ...args], { cwd, detached: true, stdio: "pipe" });
-    child.on("error", (e) => emit("omp-stderr", { generation: gen, frame: `cannot start \`${bin}\`: ${e.message}` }));
+    child.on("error", (e) => emit("omp-stderr", { id, frame: `cannot start \`${bin}\`: ${e.message}` }));
     createInterface({ input: child.stdout!, crlfDelay: Infinity })
       .on("line", (line) => {
         if (!line) return;
         const frame = parse(line);
-        if (!frame) return emit("omp-stderr", { generation: gen, frame: `invalid frame from omp: ${line.slice(0, 200)}` });
+        if (!frame) return emit("omp-stderr", { id, frame: `invalid frame from omp: ${line.slice(0, 200)}` });
         // Without advertised versions the webview stays on protocol v1, so frames never arrive chunked.
         if (frame.type === "ready") delete frame.supportedProtocolVersions;
-        emit("omp-frame", { generation: gen, frame });
+        emit("omp-frame", { id, frame });
       })
-      .on("close", () => emit("omp-exit", gen));
-    createInterface({ input: child.stderr!, crlfDelay: Infinity }).on("line", (line) =>
-      emit("omp-stderr", { generation: gen, frame: line }),
-    );
-    omp = child;
-    return gen;
+      .on("close", () => {
+        if (omps.get(id) === child) omps.delete(id);
+        emit("omp-exit", id);
+      });
+    createInterface({ input: child.stderr!, crlfDelay: Infinity }).on("line", (line) => emit("omp-stderr", { id, frame: line }));
+    omps.set(id, child);
+    return null;
   }
 
-  function ompSend({ line }: { line: string }) {
-    const stdin = omp?.stdin;
+  function ompSend({ id, line }: { id: number; line: string }) {
+    const stdin = omps.get(id)?.stdin;
     if (!stdin || stdin.destroyed) throw "omp is not running";
     const done = Promise.withResolvers<null>();
     stdin.write(`${line}\n`, (e) => (e ? done.reject(`write to omp failed: ${e.message}`) : done.resolve(null)));
@@ -456,11 +488,7 @@ export function start(port = 1421): { url: string; stop(): void } {
   const commands: Record<string, (a: Args, cmd: string) => unknown> = {
     omp_start: ompStart,
     omp_send: ompSend,
-    omp_stop: () => {
-      if (omp) stopOmp(omp);
-      omp = undefined;
-      return null;
-    },
+    omp_stop: ompStop,
     omp_cli: ompCli,
     pty_shell: () => path.basename(process.env.SHELL || "/bin/zsh"),
     pty_spawn: ptySpawn,
@@ -479,6 +507,7 @@ export function start(port = 1421): { url: string; stop(): void } {
     list_projects: listProjects,
     stat_paths: ({ paths }) => statPaths(paths),
     trash_path: ({ path: p }) => trashPath(p),
+    copy_dir: ({ from, to }) => copyDir(from, to),
     "plugin:path|resolve_directory": ({ directory, path: sub }) => resolveDirectory(directory, sub),
     "plugin:path|join": ({ paths }) => path.join(...paths),
     "plugin:path|resolve": ({ paths }) => path.resolve(...paths),
@@ -540,8 +569,8 @@ export function start(port = 1421): { url: string; stop(): void } {
   return {
     url,
     stop() {
-      for (const child of [omp, ...stopping]) if (child) killGroup(child);
-      omp = undefined;
+      for (const child of [...omps.values(), ...stopping]) killGroup(child);
+      omps.clear();
       for (const proc of ptys.values()) proc.kill("SIGKILL");
       ptys.clear();
       server.stop(true);

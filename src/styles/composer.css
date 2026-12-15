@@ -93,5 +93,13 @@
 .composer-send.stop { background: var(--surface-4); color: var(--text); }
 .composer-send.stop:hover { background: var(--border-strong); }
 
+/* Voice input: the state label beside the microphone, and one notice row above the footer. */
+.composer-voice-state { display: inline-flex; align-items: center; gap: var(--s-1); flex: none; color: var(--text-2); font-size: var(--fs-sm); white-space: nowrap; }
+.composer-voice { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-3) 0 var(--s-4); color: var(--text-2); font-size: var(--fs-sm); }
+.composer-voice:empty { padding: 0; }
+.composer-voice-text { flex: 1; min-width: 0; }
+.composer-voice-text.error { color: var(--bad); }
+.composer-voice-hint { display: block; color: var(--text-2); }
+
 /* A leading sliver, so even the first hint wraps away instead of being cut in half. */
 .composer-hint::before { content: ""; width: 0; height: 18px; }

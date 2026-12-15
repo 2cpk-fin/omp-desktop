@@ -32,7 +32,7 @@ function LiveRow({ a }: { a: Subagent }) {
         className="btn quiet sm"
         disabled={!store.connected}
         title={store.connected ? `Stop ${a.id}` : "omp is not connected"}
-        onClick={() => void store.cancelSubagent(a.id)}
+        onClick={() => void store.active.cancelSubagent(a.id)}
       >
         <Square size={14} strokeWidth={1.75} /> Cancel
       </button>
@@ -264,7 +264,7 @@ function Transcript({ sub }: { sub: Subagent }) {
           type="button"
           disabled={!live || !store.connected}
           title={!store.connected ? "omp is not connected" : live ? `Stop ${id}` : `The subagent ${sub.status}`}
-          onClick={() => void store.cancelSubagent(id)}
+          onClick={() => void store.active.cancelSubagent(id)}
         >
           <Square size={14} strokeWidth={1.75} /> Cancel
         </button>

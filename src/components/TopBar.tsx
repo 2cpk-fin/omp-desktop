@@ -134,7 +134,7 @@ function Menu({ onClose }: { onClose: (refocus: boolean) => void }) {
         s.toast("info", `Cleared ${r.droppedCount ?? 0} messages from context`);
         await Promise.all([s.loadHistory(), s.refresh()]);
       }, offline || s.streaming, busy ?? notRunning)}
-      {item(Shrink, "Compact context", () => s.compact(), offline || s.streaming, busy ?? notRunning)}
+      {item(Shrink, "Compact context", () => s.active.compact(), offline || s.streaming, busy ?? notRunning)}
       {item(FileStack, "Hand off to a new session", async () => {
         s.toast("info", "Writing the handoff summary…");
         try {
@@ -146,7 +146,7 @@ function Menu({ onClose }: { onClose: (refocus: boolean) => void }) {
         }
       }, offline || s.streaming, busy ?? notRunning)}
       <div className="menu-sep" role="separator" />
-      {item(Download, "Export session to HTML", () => s.exportHtml(), offline, notRunning)}
+      {item(Download, "Export session to HTML", () => s.active.exportHtml(), offline, notRunning)}
       {item(Copy, "Copy last reply", async () => {
         const r = await s.run<{ text?: string }>({ type: "get_last_assistant_text" });
         if (!r) return;
@@ -160,7 +160,7 @@ function Menu({ onClose }: { onClose: (refocus: boolean) => void }) {
       }, offline, notRunning)}
       <div className="menu-sep" role="separator" />
       {item(Settings, "Settings", () => s.openSettings())}
-      {item(RotateCw, "Restart omp", () => s.open(s.cwd), !s.cwd, "Open a project first")}
+      {item(RotateCw, "Restart omp", () => s.restart(), !s.cwd, "Open a project first")}
     </div>
   );
 }

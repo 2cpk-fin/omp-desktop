@@ -1,9 +1,10 @@
 // The settings page's table of contents. SettingsPage renders the nav from this and the section a page id selects.
-import { Blocks, Bot, Brain, Cable, FileText, FolderCog, Keyboard, KeyRound, Layers, MessageSquareText, Monitor, Palette, Plug, ScrollText, SlidersHorizontal, SquareTerminal, Wrench, type LucideIcon } from "lucide-react";
+import { Blocks, Bot, Brain, Cable, FileText, FolderCog, FolderInput, Keyboard, KeyRound, Layers, MessageSquareText, Monitor, Palette, Plug, ScrollText, SlidersHorizontal, SquareTerminal, Wrench, type LucideIcon } from "lucide-react";
 import { TABS } from "../../settings/curation";
 import type { SectionGroup } from "../../settings/types";
 import { Accounts } from "./Accounts";
 import { General } from "./General";
+import { Import } from "./Import";
 import { Instructions } from "./Instructions";
 import { Mcp } from "./Mcp";
 import { OmpSettingsTab } from "./OmpSettingsTab";
@@ -46,6 +47,7 @@ export const SECTION_GROUPS: SectionGroup[] = [
       { id: "instructions", label: "Instructions", icon: icon(FileText), render: () => <Instructions /> },
       { id: "mcp", label: "MCP servers", icon: icon(Plug), render: () => <Mcp /> },
       { id: "prompt", label: "System prompt", icon: icon(MessageSquareText), render: () => <SystemPrompt /> },
+      { id: "import", label: "Import", icon: icon(FolderInput), render: () => <Import /> },
     ],
   },
   {

@@ -1,0 +1,20 @@
+/* Import section (Import.tsx). Checkboxes reuse .dialog-native and .dialog-mark from dialogs.css. */
+
+.imp-notice { align-items: center; }
+.imp-item { display: flex; flex-direction: column; min-width: 0; }
+.imp-row { position: relative; display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); min-width: 0; cursor: pointer; }
+.imp-row:hover .dialog-mark { border-color: var(--text-2); }
+.imp-row:has(.dialog-native:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: inherit; }
+.imp-row.off { cursor: default; }
+.imp-row.off .dialog-mark { opacity: 0.4; border-color: var(--text-3); }
+.imp-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: 0; }
+.imp-name { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-weight: 500; color: var(--text); }
+.imp-name .badge { flex: none; }
+.imp-detail { color: var(--text-2); font-size: var(--fs-sm); }
+.imp-detail.mono { font-size: var(--fs-xs); }
+.imp-where { color: var(--text-3); font-size: var(--fs-sm); }
+.imp-where .mono { font-size: var(--fs-xs); }
+.imp-row > .badge { flex: none; margin-top: 1px; }
+.imp-result { margin: 0 var(--s-4) var(--s-3) calc(var(--s-4) + 16px + var(--s-3)); font-size: var(--fs-sm); }
+.imp-result.ok { color: var(--ok); }
+.imp-result.bad { color: var(--bad); }

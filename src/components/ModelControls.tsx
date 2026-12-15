@@ -69,7 +69,7 @@ function ModelPicker({ popRef, onClose }: { popRef: RefObject<HTMLDivElement | n
 
   const choose = (row: ModelRow) => {
     onClose();
-    void store.setModel(row);
+    void store.active.setModel(row);
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "ArrowDown") setPick((p) => Math.min(p + 1, rows.length - 1));
@@ -208,7 +208,7 @@ function ThinkingMenu({ popRef, levels, current, onClose }: { popRef: RefObject<
           className="menu-item"
           onClick={() => {
             onClose();
-            void store.setThinking(l);
+            void store.active.setThinking(l);
           }}
         >
           <span className="grow">{l}</span>
@@ -280,7 +280,7 @@ export function ModelControls() {
         aria-pressed={fast}
         aria-label="Fast mode"
         title={s.connected ? `Fast mode is ${fast ? "on" : "off"}: requests use the provider's priority tier for faster responses` : OFFLINE}
-        onClick={() => void store.toggleFast()}
+        onClick={() => void store.active.toggleFast()}
       >
         <Zap size={14} strokeWidth={1.75} />
       </button>

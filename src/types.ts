@@ -133,4 +133,7 @@ export type OmpFrame =
   | { type: "auto_retry_start" | "auto_retry_end" }
   | { type: "model_changed" | "thinking_level_changed" | "config_update" | "session_info_update" }
   | { type: "subagent_lifecycle"; payload?: { id?: string; status?: string } }
-  | { type: "subagent_progress" };
+  | { type: "subagent_progress" }
+  | { type: "dictation_state"; captureId: string; state: "starting" | "recording" | "transcribing" }
+  | { type: "dictation_transcript"; captureId: string; text: string }
+  | { type: "dictation_end"; captureId: string; text: string; error?: string };

@@ -1,12 +1,12 @@
-//! Runs `omp --mode rpc-ui` as a child process and relays its JSONL frames.
-//! The webview speaks the protocol itself (ids, commands, events); this side only
-//! owns the process, reassembles protocol-v2 `rpc_chunk` sequences and tags every
-//! frame with the generation of the process that wrote it, so frames from a
-//! replaced process are ignored.
+//! Runs one `omp --mode rpc-ui` child process per open session and relays their
+//! JSONL frames. The webview speaks the protocol itself (ids, commands, events);
+//! this side only owns the processes, reassembles protocol-v2 `rpc_chunk`
+//! sequences and tags every frame with the id the webview gave the process that
+//! wrote it.
 
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::thread;
 use std::time::Duration;
@@ -14,15 +14,13 @@ use std::time::Duration;
 use base64::Engine;
 use serde::Serialize;
 use serde_json::Value;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 /// Reassembly cap the server advertises as `maxReassembledFrameBytes`.
 const MAX_FRAME_BYTES: usize = 64 * 1024 * 1024;
 
-static GENERATION: AtomicU64 = AtomicU64::new(0);
-
 #[derive(Default)]
-pub struct Omp(Mutex<Option<Proc>>);
+pub struct Omp(Mutex<HashMap<u64, Proc>>);
 
 pub struct Proc {
     child: Child,
@@ -54,26 +52,26 @@ impl Proc {
 
 #[derive(Clone, Serialize)]
 struct Frame<T: Serialize> {
-    generation: u64,
+    id: u64,
     frame: T,
 }
 
+/// Starts a process under `id`, which the webview picks so it can route frames
+/// that arrive before this command returns.
 #[tauri::command]
 pub fn omp_start(
     app: AppHandle,
     state: State<Omp>,
+    id: u64,
     cwd: String,
     args: Vec<String>,
-) -> Result<u64, String> {
-    let mut slot = state.0.lock().unwrap();
-    if let Some(old) = slot.take() {
-        old.stop();
-    }
+) -> Result<(), String> {
+    // Held until the process is stored, so its reader cannot drop the entry first.
+    let mut procs = state.0.lock().unwrap();
     // A missing folder makes spawn fail with the same ENOENT as a missing binary.
     if !std::path::Path::new(&cwd).is_dir() {
         return Err(format!("{cwd} no longer exists. Open another folder."));
     }
-    let generation = GENERATION.fetch_add(1, Ordering::Relaxed) + 1;
     let bin = std::env::var("OMP_BIN").unwrap_or_else(|_| "omp".into());
     let mut cmd = Command::new(&bin);
     cmd.args(["--mode", "rpc-ui"])
@@ -98,20 +96,22 @@ pub fn omp_start(
     let stdin = child.stdin.take().expect("piped stdin");
 
     let out_app = app.clone();
-    thread::spawn(move || read_frames(out_app, generation, stdout));
+    thread::spawn(move || read_frames(out_app, id, stdout));
     thread::spawn(move || {
         for line in BufReader::new(stderr).lines().map_while(Result::ok) {
-            let _ = app.emit("omp-stderr", Frame { generation, frame: line });
+            let _ = app.emit("omp-stderr", Frame { id, frame: line });
         }
     });
-    *slot = Some(Proc { child, stdin });
-    Ok(generation)
+    if let Some(old) = procs.insert(id, Proc { child, stdin }) {
+        old.stop();
+    }
+    Ok(())
 }
 
 #[tauri::command]
-pub fn omp_send(state: State<Omp>, line: String) -> Result<(), String> {
-    let mut slot = state.0.lock().unwrap();
-    let proc = slot.as_mut().ok_or("omp is not running")?;
+pub fn omp_send(state: State<Omp>, id: u64, line: String) -> Result<(), String> {
+    let mut procs = state.0.lock().unwrap();
+    let proc = procs.get_mut(&id).ok_or("omp is not running")?;
     proc.stdin
         .write_all(line.as_bytes())
         .and_then(|_| proc.stdin.write_all(b"\n"))
@@ -119,14 +119,17 @@ pub fn omp_send(state: State<Omp>, line: String) -> Result<(), String> {
         .map_err(|e| format!("write to omp failed: {e}"))
 }
 
+/// Stops one process, or every process when `id` is missing.
 #[tauri::command]
-pub fn omp_stop(state: State<Omp>) {
-    if let Some(proc) = state.0.lock().unwrap().take() {
-        proc.stop();
+pub fn omp_stop(state: State<Omp>, id: Option<u64>) {
+    let mut procs = state.0.lock().unwrap();
+    match id {
+        Some(id) => procs.remove(&id).into_iter().for_each(Proc::stop),
+        None => procs.drain().for_each(|(_, proc)| proc.stop()),
     }
 }
 
-fn read_frames(app: AppHandle, generation: u64, stdout: ChildStdout) {
+fn read_frames(app: AppHandle, id: u64, stdout: ChildStdout) {
     let mut pending: Option<Chunks> = None;
     for line in BufReader::new(stdout).lines() {
         let Ok(line) = line else { break };
@@ -144,16 +147,20 @@ fn read_frames(app: AppHandle, generation: u64, stdout: ChildStdout) {
             });
         match parsed {
             Ok(Some(frame)) => {
-                let _ = app.emit("omp-frame", Frame { generation, frame });
+                let _ = app.emit("omp-frame", Frame { id, frame });
             }
             Ok(None) => {}
             Err(error) => {
                 pending = None;
-                let _ = app.emit("omp-stderr", Frame { generation, frame: error });
+                let _ = app.emit("omp-stderr", Frame { id, frame: error });
             }
         }
     }
-    let _ = app.emit("omp-exit", generation);
+    // The process closed its output: drop its entry so the child gets reaped.
+    if let Some(proc) = app.state::<Omp>().0.lock().unwrap().remove(&id) {
+        proc.stop();
+    }
+    let _ = app.emit("omp-exit", id);
 }
 
 struct Chunks {

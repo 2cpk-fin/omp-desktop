@@ -19,11 +19,13 @@ This is an unofficial community project. It is not made or endorsed by the omp a
 
 - Chat with the agent: streaming answers, tool calls, approvals, subagents, side questions and the session tree.
 - Browse and edit project files, and run terminals next to the chat.
-- Switch between projects and past sessions.
+- Switch between projects and past sessions. A session that is still working keeps running while you open or start another one, and the project list marks sessions that are working, waiting for your answer, finished, or cold (idle for over an hour).
 - Change every omp setting with a label and a short explanation, and search across them.
 - Sign in to model providers and pick a model for each role.
 - Pick one of nine color themes, make your own, or import an omp terminal theme.
 - View and edit skills, instruction files such as `AGENTS.md`, and MCP servers. See the full system prompt omp sends.
+- Import MCP servers, skills, slash commands and instructions from Claude Code, Cursor and Antigravity. Their own files stay as they are.
+- Dictate a message with the microphone button (⌘⇧D, Ctrl+Shift+D elsewhere). omp turns speech into text on your computer, so no account is needed; the first use downloads a speech model.
 
 ## Screenshots
 

@@ -1,0 +1,29 @@
+/* MCP servers section (Mcp.tsx). */
+
+.mcp-notice { align-items: center; }
+.mcp-add { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
+
+.mcp-item { display: flex; flex-direction: column; min-width: 0; }
+.mcp-row { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--s-3); padding: var(--s-2) var(--s-3) var(--s-2) var(--s-2); min-width: 0; }
+.mcp-main { display: flex; align-items: center; gap: var(--s-2); flex: 1 1 0; min-width: 0; padding: var(--s-1); border-radius: var(--r-1); color: var(--text-3); text-align: left; }
+.mcp-main:hover { background: var(--surface-2); }
+.mcp-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mcp-name { font-weight: 500; color: var(--text); }
+.mcp-summary { font-size: var(--fs-xs); color: var(--text-3); }
+.mcp-meta { display: flex; align-items: center; flex: 0 1 auto; gap: var(--s-2); min-width: 0; overflow: hidden; }
+.mcp-meta > * { flex: none; white-space: nowrap; }
+.mcp-tools { font-size: var(--fs-sm); white-space: nowrap; }
+.mcp-actions { display: flex; align-items: center; flex: none; gap: var(--s-1); margin-left: auto; }
+.mcp-target { min-width: 0; flex: 1 1 0; }
+
+.mcp-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); margin: 0 var(--s-3) var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--r-2); background: var(--bad-soft); color: var(--text); }
+
+.mcp-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--s-4); row-gap: var(--s-2); margin: 0 var(--s-3) var(--s-3) var(--s-8); font-size: var(--fs-sm); }
+.mcp-details dt { color: var(--text-3); }
+.mcp-details dd { margin: 0; min-width: 0; color: var(--text-2); }
+.mcp-vars { display: contents; }
+.mcp-var { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.mcp-var + .mcp-var { margin-top: var(--s-1); }
+.mcp-var > .mono:first-child { flex: 0 1 auto; max-width: 40%; }
+.mcp-mask { color: var(--text-3); letter-spacing: 0.1em; }
+.mcp-wrap { overflow-wrap: anywhere; }

@@ -1,0 +1,35 @@
+/* Settings page content primitives. Every section composes these; a section's own stylesheet adds only what is its own. */
+
+/* Section root: one readable column. */
+.sp-section { display: flex; flex-direction: column; gap: var(--s-6); width: 100%; max-width: 860px; margin: 0 auto; padding: var(--s-6) var(--s-6) var(--s-8); }
+.sp-section.wide { max-width: 1120px; }
+.sp-head { display: flex; flex-direction: column; gap: var(--s-1); }
+.sp-head-row { display: flex; align-items: center; gap: var(--s-2); }
+.sp-title { font-size: var(--fs-xl); font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.sp-blurb { color: var(--text-3); max-width: 68ch; text-wrap: pretty; }
+
+/* A titled block of rows. */
+.sp-group { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.sp-group-head { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--s-3); row-gap: 2px; padding: 0 var(--s-1); }
+.sp-group-title { font-size: var(--fs-md); font-weight: 600; color: var(--text); }
+.sp-group-blurb { color: var(--text-3); font-size: var(--fs-sm); }
+/* Rows share one outlined list, split by hairlines. */
+.sp-rows { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface-1); min-width: 0; }
+.sp-rows > * + * { border-top: 1px solid var(--border); }
+.sp-rows > :first-child { border-top-left-radius: inherit; border-top-right-radius: inherit; }
+.sp-rows > :last-child { border-bottom-left-radius: inherit; border-bottom-right-radius: inherit; }
+
+/* One setting: label and hint on the left, control on the right. `.wide` stacks the control under the text. */
+.set-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-4); row-gap: var(--s-2); align-items: center; min-height: 52px; padding: var(--s-3) var(--s-4); }
+.set-row.wide { grid-template-columns: minmax(0, 1fr); }
+.set-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-label { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); font-weight: 500; color: var(--text); }
+.set-hint { color: var(--text-3); font-size: var(--fs-sm); line-height: 1.45; max-width: 64ch; text-wrap: pretty; }
+.set-key { font-family: var(--mono); font-size: var(--fs-xs); color: var(--text-3); }
+.set-control { display: flex; align-items: center; gap: var(--s-2); justify-self: end; min-width: 0; }
+.set-row.wide .set-control { justify-self: stretch; }
+.set-error { grid-column: 1 / -1; color: var(--bad); font-size: var(--fs-sm); }
+
+/* Loading, empty and failed states inside a section. */
+.sp-state { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-4); color: var(--text-3); font-size: var(--fs-sm); }
+.sp-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }

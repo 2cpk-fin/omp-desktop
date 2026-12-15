@@ -1,0 +1,68 @@
+/* App frame: projects rail | conversation | files over terminal. Owned by App.tsx. */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(380px, 1fr) minmax(280px, var(--right-w));
+  height: 100%;
+}
+.app[data-rail="off"] { grid-template-columns: minmax(380px, 1fr) minmax(280px, var(--right-w)); }
+.app[data-right="off"] { grid-template-columns: var(--rail-w) minmax(380px, 1fr); }
+.app[data-rail="off"][data-right="off"] { grid-template-columns: minmax(380px, 1fr); }
+
+/* ---- left rail ---- */
+.rail { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface-1); border-right: 1px solid var(--border); }
+/* Clear space for the macOS traffic lights; also the window drag handle. */
+.rail-top { flex: none; height: var(--topbar-h); }
+.rail-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* ---- center ---- */
+.center { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.app[data-rail="off"] .topbar { padding-left: 84px; }
+.center-body { position: relative; flex: 1; min-height: 0; display: flex; }
+.conversation { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.center-body[hidden] { display: none; }
+/* Todo strip, subagents and composer share the prose column. */
+.dock { flex: none; width: 100%; max-width: calc(var(--prose-w) + 2 * var(--s-6)); margin: 0 auto; padding: 0 var(--s-6) var(--s-4); display: flex; flex-direction: column; gap: var(--s-2); }
+.banner { flex: none; width: 100%; max-width: calc(var(--prose-w) + 2 * var(--s-6)); margin: var(--s-4) auto 0; padding: 0 var(--s-6); }
+.banner pre { margin: var(--s-2) 0; white-space: pre-wrap; max-height: 180px; overflow: auto; color: var(--text-2); }
+.banner .notice { flex-direction: column; }
+.connecting { display: flex; align-items: center; gap: var(--s-2); color: var(--text-3); }
+
+/* ---- side sheet: session tree, settings, side question, subagent transcript ---- */
+.sheet { flex: none; width: min(420px, 46%); display: flex; flex-direction: column; min-height: 0; background: var(--surface-1); border-left: 1px solid var(--border); animation: sheet-in var(--med) var(--ease); }
+.sheet.overlay { position: absolute; inset: 0 0 0 auto; z-index: 6; width: min(420px, 100%); box-shadow: var(--shadow-pop); }
+.sheet-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+@keyframes sheet-in { from { opacity: 0; transform: translateX(12px); } }
+
+/* ---- right column ---- */
+.right { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface-1); border-left: 1px solid var(--border); }
+.pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.files-pane { flex: 1; }
+/* Capped so a height saved on a taller window cannot squeeze the files pane away. */
+.term-pane { flex: none; height: min(var(--term-h), calc(100% - 120px)); border-top: 1px solid var(--border); }
+.term-pane.solo { flex: 1; height: auto; border-top: 0; }
+.pane[hidden], .right[hidden] { display: none; }
+
+/* ---- splitters ---- */
+.splitter { position: absolute; z-index: 5; touch-action: none; }
+.splitter::after { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: 0; transition: opacity var(--fast); }
+.splitter:hover::after, .splitter:focus-visible::after, .splitter.dragging::after { opacity: 0.7; }
+.splitter:focus-visible { outline: none; }
+.splitter.x { top: 0; bottom: 0; width: 7px; cursor: col-resize; }
+.splitter.x::after { left: 3px; right: 3px; }
+.rail > .splitter { right: -4px; }
+.right > .splitter.x { left: -4px; }
+.splitter.y { position: relative; flex: none; height: 7px; margin: -3px 0 -4px; cursor: row-resize; }
+.splitter.y::after { top: 3px; bottom: 3px; }
+body.resizing { cursor: col-resize; }
+body.resizing.rows { cursor: row-resize; }
+body.resizing * { pointer-events: none; }
+body.resizing .splitter { pointer-events: auto; }
+
+/* ---- toasts ---- */
+.toasts { position: absolute; top: calc(var(--topbar-h) + var(--s-2)); right: var(--s-4); z-index: 40; display: flex; flex-direction: column; gap: var(--s-2); width: min(380px, calc(100% - 2 * var(--s-4))); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3); border-radius: var(--r-3); background: var(--surface-2); border: 1px solid var(--border-strong); box-shadow: var(--shadow-pop); animation: pop var(--med) var(--ease); }
+.toast > svg { margin-top: 3px; color: var(--accent); }
+.toast.error > svg { color: var(--bad); }
+.toast.warning > svg { color: var(--warn); }
+.toast-text { flex: 1; min-width: 0; padding: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 180px; overflow: auto; }

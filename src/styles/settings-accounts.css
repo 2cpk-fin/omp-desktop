@@ -1,0 +1,30 @@
+/* Accounts section: compact signed-in rows and the Add provider picker. */
+
+.acct-head { justify-content: space-between; align-items: center; }
+
+.acct-item { display: flex; flex-direction: column; min-width: 0; }
+.acct-row { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4); min-width: 0; }
+.acct-name { flex: 0 1 auto; max-width: 40%; font-weight: 500; color: var(--text); }
+.acct-summary { flex: 1; min-width: 0; font-size: var(--fs-sm); }
+.acct-waiting { display: inline-flex; align-items: center; gap: var(--s-2); color: var(--text-2); }
+.acct-toggle svg { transition: transform var(--fast); }
+.acct-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.acct-note { padding: 0 var(--s-4) var(--s-2) calc(var(--s-4) + 7px + var(--s-2)); font-size: var(--fs-sm); }
+
+/* Stored accounts, expanded inline under the provider row. */
+.acct-panel { display: flex; flex-direction: column; gap: var(--s-1); padding: 0 var(--s-2) var(--s-2) calc(var(--s-4) + 7px + var(--s-2)); }
+.acct-account { display: flex; flex-direction: column; gap: var(--s-1); padding-top: var(--s-1); border-top: 1px solid var(--border); }
+.acct-line { display: flex; align-items: center; gap: var(--s-2); min-width: 0; min-height: 30px; font-size: var(--fs-sm); }
+.acct-text { display: flex; flex-direction: column; min-width: 0; }
+.acct-label { color: var(--text); }
+.acct-confirm { padding: var(--s-1) var(--s-2); border-radius: var(--r-1); background: var(--bad-soft); color: var(--text); }
+
+/* Add provider: button plus its popover. */
+.acct-add { position: relative; display: inline-flex; }
+.acct-pop { top: calc(100% + var(--s-1)); right: 0; width: 320px; display: flex; flex-direction: column; gap: var(--s-1); text-align: left; }
+.empty-state .acct-pop { right: auto; left: 50%; translate: -50% 0; }
+.acct-list { max-height: 300px; overflow-y: auto; min-width: 0; }
+.acct-opt { min-width: 0; cursor: pointer; }
+.acct-opt[aria-disabled="true"] { cursor: default; color: var(--text-3); }
+.acct-opt[aria-disabled="true"]:hover { background: none; }
+.acct-reason { flex: none; font-size: var(--fs-xs); }

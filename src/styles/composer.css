@@ -1,0 +1,97 @@
+/* Composer: queue chips, then one rounded box holding thumbnails, the textarea and the footer row. */
+
+.composer { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+
+.composer-queue { display: flex; flex-wrap: wrap; gap: var(--s-1); min-width: 0; }
+.composer-chip { max-width: 320px; padding: 0 2px 0 var(--s-2); gap: var(--s-1); }
+.composer-chip > svg { color: var(--text-3); }
+.composer-chip > span { flex: 1; }
+
+.composer-box {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-4);
+  transition: border-color var(--fast), box-shadow var(--fast), background var(--fast);
+}
+.composer-box:hover { border-color: var(--border-strong); }
+.composer-box:has(.composer-input:focus) { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.composer-box.dragging { border-color: var(--accent); border-style: dashed; background: color-mix(in srgb, var(--surface-2), var(--accent) 6%); }
+.composer-box.shell { border-color: color-mix(in srgb, var(--warn), transparent 55%); }
+
+/* Slash menu: anchored above the box, full width, scrolls instead of capping. */
+.composer-menu {
+  left: 0; right: 0; bottom: calc(100% + var(--s-2));
+  max-height: min(360px, 50vh); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.composer-cmd { flex-direction: column; align-items: stretch; gap: 2px; min-height: 0; padding: 6px var(--s-2); white-space: normal; cursor: pointer; }
+.composer-cmd-head { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.composer-cmd-name { color: var(--text); flex: none; }
+.composer-cmd-hint { color: var(--text-3); flex: 1; }
+.composer-cmd-source { margin-left: auto; flex: none; }
+.composer-cmd-desc { color: var(--text-2); font-size: var(--fs-sm); }
+
+.composer-thumbs { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-3) var(--s-3) 0; }
+.composer-thumb { position: relative; width: 56px; height: 56px; border-radius: var(--r-2); overflow: hidden; background: var(--surface-3); }
+.composer-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.composer-thumb-remove {
+  position: absolute; top: 3px; right: 3px;
+  display: grid; place-items: center; width: 18px; height: 18px;
+  border-radius: var(--r-pill); background: var(--surface-4); color: var(--text);
+  opacity: 0; transition: opacity var(--fast), background var(--fast);
+}
+.composer-thumb:hover .composer-thumb-remove, .composer-thumb-remove:focus-visible { opacity: 1; }
+.composer-thumb-remove:hover { background: var(--border-strong); }
+
+.composer-shell {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) var(--s-4) 0;
+  color: var(--warn); font-size: var(--fs-sm); font-weight: 500;
+}
+.composer-shell .muted { font-weight: 400; }
+
+/* The ghost overlay must match the textarea's box and text metrics exactly. */
+.composer-field { position: relative; }
+.composer-input, .composer-ghost {
+  margin: 0; border: 0;
+  padding: var(--s-3) var(--s-4) var(--s-1);
+  font: 400 var(--fs-lg) / 1.5 var(--font);
+  letter-spacing: normal;
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; tab-size: 4;
+}
+.composer-input {
+  display: block; width: 100%; min-height: 48px; max-height: 280px;
+  resize: none; overflow-y: auto;
+  background: transparent; color: var(--text); caret-color: var(--accent);
+}
+.composer-input:focus-visible { outline: none; }
+.composer-input:disabled { cursor: not-allowed; }
+.composer-box.shell .composer-input, .composer-box.shell .composer-ghost { font-family: var(--mono); }
+.composer-ghost { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.composer-ghost-typed { color: transparent; }
+.composer-ghost-suffix { color: var(--text-3); }
+
+.composer-foot { display: flex; align-items: center; gap: var(--s-1); min-width: 0; padding: var(--s-1) var(--s-2) var(--s-2); }
+/* Model pills shrink and clip so the send button never overlaps them; their popovers are position: fixed, so the clip spares them. */
+.composer-foot > .model-controls { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+/* Gives way before the model controls do: its items wrap onto a clipped second line. */
+.composer-hint { display: flex; flex: 0 1000 auto; flex-wrap: wrap; align-items: center; gap: var(--s-1); min-width: 0; height: 18px; overflow: hidden; margin-right: var(--s-2); color: var(--text-3); font-size: var(--fs-xs); white-space: nowrap; }
+.composer-hint .kbd:not(:first-child) { margin-left: var(--s-2); }
+
+.composer-send {
+  display: grid; place-items: center; flex: none;
+  width: 32px; height: 32px; border-radius: var(--r-pill);
+  background: var(--accent); color: var(--on-accent);
+  transition: background var(--fast), transform var(--fast) var(--ease);
+}
+.composer-send:hover:not(:disabled) { background: var(--accent-hover); }
+.composer-send:active:not(:disabled) { transform: scale(0.94); }
+.composer-send:focus-visible { outline-offset: 2px; }
+.composer-send:disabled { background: var(--surface-4); color: var(--text-3); opacity: 1; }
+.composer-send.stop { background: var(--surface-4); color: var(--text); }
+.composer-send.stop:hover { background: var(--border-strong); }
+
+/* A leading sliver, so even the first hint wraps away instead of being cut in half. */
+.composer-hint::before { content: ""; width: 0; height: 18px; }

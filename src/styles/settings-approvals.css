@@ -1,0 +1,19 @@
+/* Special editors for tools.approval and bash.patterns. */
+.appr { display: flex; flex-direction: column; gap: var(--s-2); width: 100%; min-width: 0; }
+.appr-note { color: var(--text-3); font-size: var(--fs-sm); line-height: 1.45; max-width: 64ch; text-wrap: pretty; }
+.appr-error { color: var(--bad); font-size: var(--fs-sm); }
+.appr-bar { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2); }
+
+.appr-list { list-style: none; margin: 0; padding: 0; }
+.appr-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-2) var(--s-3); min-width: 0; }
+.appr-add { padding: 0; }
+.appr-name { flex: 1 1 160px; min-width: 0; }
+.appr-match { flex: 1 1 200px; min-width: 0; }
+.appr-custom { flex: 1 1 200px; min-width: 0; color: var(--text-2); font-size: var(--fs-sm); }
+.appr-num { min-width: 2ch; text-align: right; color: var(--text-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.appr-actions { display: inline-flex; align-items: center; gap: var(--s-1); margin-left: auto; }
+
+/* Indented under the pattern field, past the rule number. */
+.appr-env { flex-basis: 100%; padding-left: calc(2ch + var(--s-2)); }
+.appr-env > summary { width: fit-content; cursor: pointer; color: var(--text-2); font-size: var(--fs-sm); }
+.appr-env[open] > summary { margin-bottom: var(--s-2); }

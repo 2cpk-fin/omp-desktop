@@ -1,0 +1,44 @@
+/* FileEditor: header, optional tool row, a scrolling body and a footer. */
+.fe { display: flex; flex-direction: column; gap: var(--s-2); min-height: 0; min-width: 0; }
+/* Hosts sit in a scrolling page with no height to give, so an open editor brings its own. */
+.fe-open { height: clamp(420px, calc(100vh - 220px), 1100px); }
+
+.fe-head { display: flex; align-items: flex-start; gap: var(--s-2); min-width: 0; }
+.fe-titles { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; padding-top: var(--s-1); }
+.fe-title { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--fs-lg); font-weight: 600; color: var(--text); }
+.fe-dirty { background: var(--accent); }
+.fe-lock { gap: var(--s-1); flex: none; }
+/* Truncates from the left so the file name stays visible. */
+.fe-path { direction: rtl; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-size: var(--fs-xs); color: var(--text-3); }
+.fe-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-1); flex: none; max-width: 60%; }
+.fe-reason { font-size: var(--fs-sm); }
+.fe-notice { align-items: center; flex-wrap: wrap; }
+.fe-notice svg { margin-top: 0; }
+
+.fe-tools { display: flex; align-items: center; gap: var(--s-2); }
+
+.fe-body { flex: 1 1 auto; min-height: 0; }
+.fe-text {
+  resize: none;
+  width: 100%;
+  padding: var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-2);
+  background: var(--surface-1);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: var(--fs-code);
+  line-height: 1.55;
+  tab-size: 2;
+  overflow: auto;
+}
+.fe-text:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.fe-text[readonly] { color: var(--text-2); }
+.fe-nowrap { white-space: pre; overflow-wrap: normal; }
+.fe-preview { overflow: auto; padding: var(--s-3) var(--s-4); border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface-1); }
+
+.fe-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: var(--s-1) var(--s-3); min-height: var(--row-h); font-size: var(--fs-sm); color: var(--text-3); }
+.fe-count { font-variant-numeric: tabular-nums; }
+.fe-status { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+.fe-ok { color: var(--ok); }
+.fe-bad { color: var(--bad); overflow-wrap: anywhere; }

@@ -1,0 +1,41 @@
+/* Theme section: gallery of theme tiles and the editor host. Tile mocks get their colors inline from the theme itself. */
+
+.theme-seed-wrap { display: contents; }
+.theme-anchor { position: relative; }
+.theme-menu { top: calc(100% + var(--s-1)); left: 0; max-height: 320px; overflow-y: auto; }
+
+.theme-seed { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); padding: var(--s-3) var(--s-4); border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface-1); }
+.theme-seed-field { display: flex; align-items: center; gap: var(--s-2); color: var(--text); }
+.theme-swatch { width: 28px; height: 28px; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-1); background: none; cursor: pointer; }
+.theme-swatch::-webkit-color-swatch-wrapper { padding: 2px; }
+.theme-swatch::-webkit-color-swatch { border: none; border-radius: var(--r-1); }
+
+.theme-empty { border: 1px dashed var(--border); border-radius: var(--r-3); }
+
+/* A tile is a live preview, so this section uses a grid. Flat: hairline border, no shadow. */
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: var(--s-3); }
+.theme-tile { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface-1); transition: border-color var(--fast); }
+.theme-tile:hover { border-color: var(--border-strong); }
+.theme-tile[data-active] { border-color: var(--accent); }
+
+.theme-pick { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-2); border-radius: inherit; text-align: left; color: var(--text); min-width: 0; }
+.theme-name { display: flex; align-items: center; gap: var(--s-1); min-width: 0; padding: 0 var(--s-1) var(--s-1); font-weight: 500; }
+.theme-check { flex: none; color: var(--accent); }
+
+.theme-mock { display: flex; height: 84px; overflow: hidden; border: 1px solid; border-radius: var(--r-2); }
+.theme-mock-pane { width: 26%; flex: none; border-right: 1px solid; }
+.theme-mock-body { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; flex: 1; min-width: 0; padding: 12px; }
+.theme-mock-line { width: 80%; height: 5px; border-radius: var(--r-pill); }
+.theme-mock-line.short { width: 55%; }
+.theme-mock-pill { width: 34px; height: 10px; border-radius: var(--r-pill); }
+.theme-mock-dots { display: flex; gap: 5px; margin-top: auto; }
+.theme-mock-dot { width: 7px; height: 7px; border-radius: var(--r-pill); }
+
+/* Actions sit over the mock's top-right corner: muted at rest, full strength on hover or keyboard focus. */
+.theme-actions { position: absolute; top: calc(var(--s-2) + var(--s-1)); right: calc(var(--s-2) + var(--s-1)); display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border-strong); border-radius: var(--r-2); background: var(--surface-2); opacity: 0.6; transition: opacity var(--fast); }
+.theme-tile:hover .theme-actions, .theme-tile:focus-within .theme-actions, .theme-actions.shown { opacity: 1; }
+
+.theme-editor-view { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+/* Back, Discard and Save stay on screen while the long editor scrolls under them. */
+.theme-editor-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--s-2); min-width: 0; margin-top: calc(-1 * var(--s-6)); padding: var(--s-3) 0; background: var(--bg); border-bottom: 1px solid var(--border); }
+.theme-confirm { align-items: center; }

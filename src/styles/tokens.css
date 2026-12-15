@@ -1,0 +1,141 @@
+/* Design tokens. Every component stylesheet reads these; none defines its own colors, radii or type sizes. */
+
+@font-face {
+  font-family: "Google Sans Flex";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("../assets/fonts/google-sans-flex-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Google Sans Flex";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url("../assets/fonts/google-sans-flex-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Google Sans Code";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../assets/fonts/google-sans-code-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Google Sans Code";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../assets/fonts/google-sans-code-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, darkest to lightest. The conversation sits on --bg; rails and panes on --surface-1. */
+  --bg: #0e0f11;
+  --surface-1: #131416;
+  --surface-2: #1a1c1f;
+  --surface-3: #23262b;
+  --surface-4: #2d3137;
+  --border: #25282d;
+  --border-strong: #363a41;
+
+  /* Text. All three pass 4.5:1 on every surface up to --surface-3. */
+  --text: #e6e8eb;
+  --text-2: #b6bbc3;
+  --text-3: #8d939d;
+
+  --accent: #a8c7fa;
+  --accent-hover: #c2d9fc;
+  --on-accent: #062e6f;
+  /* Tints follow whatever the active theme sets for their base token. */
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 40%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 28%, transparent);
+  /* Resting outline of form fields and the selected segment: about 3:1, unlike --border-strong. */
+  --control-border: color-mix(in srgb, var(--text-3) 60%, var(--surface-2));
+
+  --ok: #81c995;
+  --ok-soft: color-mix(in srgb, var(--ok) 12%, transparent);
+  --warn: #fdd663;
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, transparent);
+  --bad: #f28b82;
+  --bad-soft: color-mix(in srgb, var(--bad) 12%, transparent);
+  --on-bad: #5c0b06;
+
+  /* Code syntax. */
+  --syn-comment: #8d939d;
+  --syn-keyword: #a8c7fa;
+  --syn-string: #81c995;
+  --syn-number: #f6db8c;
+  --syn-function: #cad9f2;
+  --syn-type: #d6c798;
+  --syn-property: #d7a19f;
+  --syn-variable: #b6bbc3;
+
+  /* Terminal ANSI palette. */
+  --ansi-black: #23262b;
+  --ansi-red: #f28b82;
+  --ansi-green: #81c995;
+  --ansi-yellow: #fdd663;
+  --ansi-blue: #a8c7fa;
+  --ansi-magenta: #cda9be;
+  --ansi-cyan: #95c8c8;
+  --ansi-white: #b6bbc3;
+  --ansi-bright-black: #8d939d;
+  --ansi-bright-red: #eeaca7;
+  --ansi-bright-green: #a4d4b3;
+  --ansi-bright-yellow: #f5dc93;
+  --ansi-bright-blue: #bed3f5;
+  --ansi-bright-magenta: #d6bfce;
+  --ansi-bright-cyan: #b1d3d4;
+  --ansi-bright-white: #e6e8eb;
+
+  --font: "Google Sans Flex", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: "Google Sans Code", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Type scale. 13px is the UI size; 14.5px is reserved for conversation prose. */
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs-md: 13px;
+  --fs-lg: 14.5px;
+  --fs-xl: 18px;
+  --fs-2xl: 26px;
+  --fs-code: 12.5px;
+
+  /* 4px spacing scale. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+
+  --r-1: 6px;
+  --r-2: 8px;
+  --r-3: 12px;
+  --r-4: 16px;
+  --r-pill: 999px;
+
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 32px rgb(0 0 0 / 0.5);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 120ms;
+  --med: 220ms;
+
+  /* Shell metrics. */
+  --topbar-h: 44px;
+  --pane-head-h: 36px;
+  --row-h: 28px;
+  --prose-w: 760px;
+}
+
+:root[data-scheme="light"] {
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12);
+}

@@ -1,0 +1,51 @@
+/* Side-question sheet: topic list or one topic's thread above a pinned composer. */
+.btw { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.btw-bar { display: flex; align-items: center; gap: var(--s-1); flex: none; height: var(--pane-head-h); padding: 0 var(--s-2); border-bottom: 1px solid var(--border); }
+.btw-bar-title { flex: 1; font-size: var(--fs-sm); font-weight: 500; color: var(--text-2); }
+
+.btw-scroll { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.btw-pad { margin: var(--s-3); }
+
+.btw-topics { padding: var(--s-2); display: flex; flex-direction: column; gap: 1px; }
+.btw-topic { min-height: 34px; }
+.btw-time { flex: none; font-size: var(--fs-xs); }
+
+.btw-thread { display: flex; flex-direction: column; gap: var(--s-6); padding: var(--s-4); }
+.btw-turn { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; }
+.btw-question {
+  align-self: flex-end; max-width: 85%;
+  padding: var(--s-2) var(--s-3); border-radius: var(--r-3);
+  background: var(--surface-3); color: var(--text);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.btw-answer { min-width: 0; color: var(--text); }
+.btw-state { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); }
+
+.btw-inject { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); padding: var(--s-3); border-radius: var(--r-2); background: var(--accent-soft); }
+.btw-inject-label { font-size: var(--fs-sm); font-weight: 500; color: var(--accent); }
+.btw-inject-text { margin: 0; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.btw-foot { flex: none; display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3); border-top: 1px solid var(--border); }
+.btw-running { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--fs-sm); }
+
+.btw-composer {
+  display: flex; flex-direction: column; gap: var(--s-1);
+  padding: var(--s-2) var(--s-2) var(--s-1) var(--s-3);
+  border: 1px solid var(--border-strong); border-radius: var(--r-4); background: var(--surface-2);
+  transition: border-color var(--fast), box-shadow var(--fast);
+}
+.btw-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.btw-input {
+  resize: none; border: 0; background: none; padding: var(--s-1) 0;
+  min-height: 44px; max-height: 160px;
+  line-height: 1.5; color: var(--text);
+}
+.btw-input:focus-visible { outline: none; }
+.btw-input:disabled { cursor: default; opacity: 0.6; }
+.btw-composer-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.btw-inject-toggle { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); color: var(--text-2); cursor: pointer; }
+.btw-send { border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); }
+.btw-send:hover:not(:disabled) { background: var(--accent-hover); color: var(--on-accent); }
+.btw-send:disabled { background: var(--surface-4); color: var(--text-3); }
+.btw-hint { font-size: var(--fs-xs); padding-bottom: var(--s-1); }

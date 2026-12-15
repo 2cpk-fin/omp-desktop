@@ -1,0 +1,24 @@
+/* Model role and subagent model editors (settings/special/ModelRoles.tsx). */
+
+.mrole { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; width: 100%; }
+.mrole-rows { display: flex; flex-direction: column; min-width: 0; }
+.mrole-rows > * + * { border-top: 1px solid var(--border); }
+
+/* Name on the left, controls on the right; wraps to two lines in a narrow pane. */
+.mrole-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-4); row-gap: var(--s-2); padding: var(--s-2) 0; min-width: 0; }
+.mrole-name { display: flex; flex-direction: column; gap: 2px; flex: 1 1 180px; min-width: 0; }
+.mrole-ctl { display: flex; align-items: center; gap: var(--s-2); flex: 2 1 300px; min-width: 0; }
+
+.mrole-box { position: relative; flex: 1; min-width: 0; }
+.mrole-text { flex: 1; min-width: 0; }
+.mrole-level { width: auto; flex: none; min-height: 26px; padding: 3px 8px; font-size: var(--fs-sm); border-radius: var(--r-1); }
+/* Keeps the controls aligned on rows without a Clear button. */
+.mrole-clear-gap { flex: none; width: 46px; }
+
+.mrole-pop { top: calc(100% + var(--s-1)); left: 0; right: 0; min-width: 280px; max-height: 320px; overflow-y: auto; }
+.mrole-list { display: flex; flex-direction: column; }
+.mrole-opt { justify-content: space-between; gap: var(--s-3); cursor: pointer; }
+.mrole-opt .mono { font-size: var(--fs-xs); }
+
+.mrole-msg { font-size: var(--fs-sm); }
+.mrole-error { flex-basis: 100%; color: var(--bad); font-size: var(--fs-sm); }

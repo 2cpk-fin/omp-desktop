@@ -1,0 +1,65 @@
+/* Theme editor: color, typography and shortcut fields beside a live sample. */
+
+.ted { container-type: inline-size; min-width: 0; }
+.ted-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+.ted-fields { display: flex; flex-direction: column; gap: var(--s-6); min-width: 0; }
+/* Narrow: the sample comes first and stays pinned above the fields, so edits stay visible. */
+.ted-sample-col { order: -1; position: sticky; top: 0; z-index: 2; max-height: min(320px, 45vh); overflow-y: auto; padding-bottom: var(--s-2); background: var(--bg); }
+@container (min-width: 760px) {
+  .ted-grid { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+  .ted-sample-col { order: 0; top: var(--s-4); max-height: none; overflow: visible; padding-bottom: 0; }
+}
+
+.ted-summary { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-1); color: var(--text-2); font-weight: 500; }
+.ted-summary.ok svg { color: var(--ok); }
+.ted-summary.warn svg { color: var(--warn); }
+
+.ted-name { width: 220px; max-width: 100%; }
+
+/* A native color input drawn as a plain square of its own color. */
+.ted-swatch {
+  flex: none; width: 26px; height: 26px; padding: 0; cursor: pointer;
+  border: 1px solid var(--border-strong); border-radius: var(--r-1); background: none;
+  -webkit-appearance: none; appearance: none; overflow: hidden;
+}
+.ted-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+.ted-swatch::-webkit-color-swatch { border: 0; }
+.ted-swatch:hover { border-color: var(--text-3); }
+
+.ted-hex { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.ted-hex-input { width: 92px; }
+.ted-hex-input[aria-invalid="true"] { border-color: var(--bad); }
+.ted-hex-error { color: var(--bad); font-size: var(--fs-xs); text-align: right; max-width: 200px; }
+
+.ted-issue { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s-2); color: var(--text-2); font-size: var(--fs-sm); }
+.ted-issue > svg { color: var(--warn); }
+
+.ted-confirm { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); color: var(--text-2); font-size: var(--fs-sm); }
+
+/* Terminal: 16 compact swatches in two rows of eight. */
+.ted-ansi { display: grid; grid-template-columns: repeat(8, minmax(0, 26px)); justify-content: space-between; row-gap: var(--s-2); column-gap: var(--s-1); padding: var(--s-3) var(--s-4); }
+.ted-ansi .ted-swatch { width: 100%; }
+.ted-ansi .ted-swatch[data-on] { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.ted-font-stack { grid-column: 1 / -1; width: 100%; }
+.ted-size { gap: var(--s-1); }
+.ted-size-input { width: 64px; text-align: center; }
+.ted-size .icon-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
+/* Sample: real app classes, so it shows the draft tokens together. */
+.ted-sample {
+  display: flex; flex-direction: column; gap: var(--s-3); min-width: 0;
+  padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--r-3); background: var(--bg);
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+.ted-sample .chat-bubble { max-width: 90%; }
+.ted-sample .md p { margin: 0; }
+.ted-sample .md-code { margin: 0; }
+.ted-sample .md-code pre { padding: var(--s-2) var(--s-3); overflow: hidden; white-space: pre; }
+.ted-term {
+  display: flex; flex-direction: column; padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border); border-radius: var(--r-2); background: var(--surface-1);
+  color: var(--text); font-family: var(--mono); font-size: var(--fs-code); line-height: 1.5; white-space: pre; overflow: hidden;
+}
+.ted-controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
+.ted-sample-input { width: 96px; }

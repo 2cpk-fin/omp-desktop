@@ -1,0 +1,38 @@
+/* Session tree sheet body. */
+.tree { display: flex; flex-direction: column; min-height: 0; padding-bottom: var(--s-3); }
+.tree-head { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-3) var(--s-2); }
+.tree-head .seg { flex: 1; min-width: 0; }
+.tree-head .seg > button { flex: 1; min-width: 0; }
+
+.tree-option { display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-3) var(--s-2); color: var(--text-2); font-size: var(--fs-sm); cursor: pointer; }
+.tree-option input { flex: none; margin: 0; accent-color: var(--accent); }
+.tree-option:has(input:disabled) { cursor: default; opacity: 0.6; }
+
+.tree-notice { align-items: center; margin: 0 var(--s-3) var(--s-2); font-size: var(--fs-sm); }
+.tree-state { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); padding: var(--s-4) var(--s-3); }
+
+.tree-list { display: flex; flex-direction: column; gap: 1px; padding: 0 var(--s-2); }
+
+.tree-row { position: relative; display: flex; align-items: center; min-width: 0; border-radius: var(--r-1); transition: background var(--fast); }
+.tree-row:hover, .tree-row:focus-within { background: var(--surface-2); }
+.tree-row .row-actions { flex: none; padding-right: var(--s-1); }
+
+/* Vertical hairline per nesting level; branches read as indented lanes. */
+.tree-guide { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border-strong); pointer-events: none; }
+
+.tree-main {
+  display: flex; align-items: center; gap: var(--s-2); flex: 1; min-width: 0;
+  min-height: var(--row-h); padding: 0 var(--s-2);
+  color: var(--text-2); text-align: left;
+}
+.tree-main:focus-visible { outline-offset: -2px; }
+.tree-icon { color: var(--text-3); }
+.tree-row.on-path .tree-icon { color: var(--accent); }
+.tree-row.on-path .tree-main { color: var(--text); }
+.tree-row.leaf { background: var(--accent-soft); }
+.tree-row.marker .tree-main { min-height: 24px; font-size: var(--fs-sm); }
+.tree-row.marker .tree-main .grow { color: var(--text-3); }
+
+.tree-label { flex: 0 1 auto; max-width: 120px; display: inline-block; line-height: 18px; }
+
+.tree-edit { display: flex; align-items: center; gap: var(--s-2); flex: 1; min-width: 0; padding: 2px var(--s-2); }

@@ -1,0 +1,38 @@
+/* Model controls in the composer footer: model picker, thinking level, fast mode. */
+
+.model-controls { display: flex; align-items: center; gap: 2px; flex: 0 1 auto; min-width: 0; flex-wrap: nowrap; }
+
+.model-pill {
+  display: inline-flex; align-items: center; gap: var(--s-1); flex: none;
+  height: 26px; padding: 0 var(--s-2); border-radius: var(--r-pill);
+  color: var(--text-2); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap;
+  transition: background var(--fast), color var(--fast);
+}
+.model-pill:hover:not(:disabled), .model-pill[aria-expanded="true"] { background: var(--surface-3); color: var(--text); }
+.model-pill:active:not(:disabled) { background: var(--surface-4); }
+.model-pill > svg { color: var(--text-3); }
+/* The model name gives up width first so the row never wraps. */
+.model-current { flex: 0 1 auto; min-width: 0; max-width: 240px; }
+
+.model-pop { position: fixed; display: flex; flex-direction: column; overflow: hidden; }
+
+.model-picker { width: min(420px, calc(100vw - 16px)); padding: 0; }
+.model-search { display: flex; align-items: center; gap: var(--s-2); flex: none; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--border); color: var(--text-3); }
+.model-search input { flex: 1; min-width: 0; height: 24px; background: none; border: 0; padding: 0; color: var(--text); }
+/* The caret and the highlighted row show focus here; a ring around the bare input reads as a nested box. */
+.model-search input:focus-visible { outline: none; }
+
+.model-list { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-1); }
+.model-group { padding: var(--s-2) var(--s-2) var(--s-1); color: var(--text-3); font-size: var(--fs-xs); font-weight: 500; }
+.model-section + .model-section > .model-group { margin-top: var(--s-1); }
+.model-row { min-height: 40px; padding: var(--s-1) var(--s-2); }
+.model-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.model-row-name { color: var(--text); }
+.model-row-provider { color: var(--text-3); font-size: var(--fs-xs); }
+.model-row-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-1); max-width: 55%; }
+.model-row-check { display: inline-grid; place-items: center; width: 14px; flex: none; color: var(--accent); }
+
+.model-state { margin: var(--s-3); }
+.model-foot { flex: none; padding: var(--s-2) var(--s-3); border-top: 1px solid var(--border); color: var(--text-3); font-size: var(--fs-xs); }
+
+.model-think-menu { min-width: 150px; overflow-y: auto; }

@@ -1,0 +1,21 @@
+/* omp settings tab and settings search (OmpSettingsTab.tsx). */
+.tabv-scope { color: var(--text-3); font-size: var(--fs-sm); max-width: 68ch; }
+
+.tabv-filter input::-webkit-search-cancel-button { display: none; }
+.tabv-filter { display: flex; align-items: center; gap: var(--s-2); flex: 1 1 220px; min-width: 0; max-width: 360px; color: var(--text-3); }
+.tabv-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+.tabv-chip:disabled { opacity: 0.5; cursor: default; }
+
+/* Group jump list: one wrapping line of quiet buttons. */
+.tabv-jump { display: flex; flex-wrap: wrap; gap: var(--s-1); margin: calc(-1 * var(--s-2)) 0; }
+.tabv-group { scroll-margin-top: var(--s-4); }
+
+/* Terminal-only block: collapsed at the end of the tab. */
+.tabv-term { border-top: 1px solid var(--border); padding-top: var(--s-4); }
+.tabv-term[open] > .tabv-term-summary { margin-bottom: var(--s-2); }
+.tabv-term-summary { cursor: pointer; font-weight: 600; color: var(--text-2); padding: 0 var(--s-1); border-radius: var(--r-1); width: fit-content; }
+.tabv-term-summary:hover { color: var(--text); }
+.tabv-term-note { padding: 0 var(--s-1); margin-bottom: var(--s-4); }
+.tabv-term > .sp-group + .sp-group { margin-top: var(--s-4); }
+
+.tabv-more { padding: 0 var(--s-1); font-size: var(--fs-sm); }

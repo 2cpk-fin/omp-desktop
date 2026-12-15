@@ -1,0 +1,43 @@
+/* Subagent strip above the composer and the subagent sheet body. */
+
+.sub-strip { display: flex; flex-direction: column; gap: 2px; padding: var(--s-1); background: var(--surface-1); border-radius: var(--r-3); }
+.sub-row { display: flex; align-items: center; gap: var(--s-2); min-width: 0; min-height: 32px; padding: 0 var(--s-1) 0 var(--s-2); border-radius: var(--r-2); color: var(--text-2); font-size: var(--fs-sm); }
+.sub-row .badge, .sub-list-row .badge { flex: none; white-space: nowrap; }
+.sub-desc { color: var(--text); }
+button.sub-row { width: 100%; text-align: left; transition: background var(--fast), color var(--fast); }
+button.sub-row:hover { background: var(--surface-2); color: var(--text); }
+button.sub-row:active { background: var(--surface-3); }
+.sub-summary { color: var(--text); }
+.sub-quiet { color: var(--text-3); }
+
+.sub-status { flex: none; color: var(--text-3); font-size: var(--fs-xs); }
+
+/* ---- sheet: list ---- */
+.sub-list { display: flex; flex-direction: column; gap: 2px; padding: var(--s-2); }
+.sub-list-row { min-height: 34px; }
+
+/* ---- sheet: one subagent ---- */
+.sub-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sub-head { flex: none; display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-2) var(--s-3) var(--s-3); border-bottom: 1px solid var(--border); }
+.sub-back { display: inline-flex; align-items: center; gap: var(--s-1); align-self: flex-start; margin-left: calc(-1 * var(--s-1)); }
+.sub-head .badge { flex: none; }
+.sub-title { color: var(--text); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+
+.sub-task summary { display: inline-flex; align-items: center; gap: var(--s-1); padding: 2px var(--s-1); margin-left: calc(-1 * var(--s-1)); border-radius: var(--r-1); color: var(--text-2); font-size: var(--fs-sm); cursor: pointer; list-style: none; }
+.sub-task summary::-webkit-details-marker { display: none; }
+.sub-task summary:hover { color: var(--text); background: var(--surface-2); }
+.sub-task summary svg { transition: transform var(--fast) var(--ease); }
+.sub-task[open] summary svg { transform: rotate(90deg); }
+.sub-task pre { margin: var(--s-2) 0 0; padding: var(--s-2) var(--s-3); max-height: 240px; overflow: auto; background: var(--surface-2); border-radius: var(--r-2); color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.sub-log { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-3); }
+.sub-msg { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.sub-user { padding: var(--s-2) var(--s-3); background: var(--surface-2); border-radius: var(--r-3); }
+.sub-working { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-sm); }
+
+.sub-steer { flex: none; display: flex; align-items: center; gap: var(--s-1); padding: var(--s-2) var(--s-3); border-top: 1px solid var(--border); }
+.sub-steer .input { flex: 1; min-width: 0; }
+.sub-steer .input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* A task prompt is a message, not a document: keep its headings at text size. */
+.sub-user .md :is(h1, h2, h3) { margin: var(--s-2) 0 var(--s-1); font-size: var(--fs-lg); }

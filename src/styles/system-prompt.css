@@ -1,0 +1,24 @@
+/* System prompt section. */
+.sysp-include { font-size: var(--fs-sm); }
+.sysp-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+.sysp-search { width: 220px; }
+.sysp-count, .sysp-facts { font-size: var(--fs-sm); }
+.sysp-facts { margin-left: auto; }
+.sysp-error { align-items: center; }
+
+.sysp-wrap { container-type: inline-size; min-width: 0; }
+.sysp-body { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
+.sysp-outline, .sysp-text { max-height: 70vh; overflow: auto; border: 1px solid var(--border); border-radius: var(--r-3); background: var(--surface-1); }
+.sysp-outline { display: flex; flex-direction: column; padding: var(--s-1); }
+.sysp-item { text-align: left; padding: var(--s-1) var(--s-2); border-radius: var(--r-1); color: var(--text-2); font-size: var(--fs-sm); flex: none; }
+.sysp-item.sub { padding-left: var(--s-5); color: var(--text-3); }
+.sysp-item:hover { background: var(--surface-3); color: var(--text); }
+.sysp-text { position: relative; padding: var(--s-3) var(--s-4); }
+.sysp-text pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); line-height: 1.5; }
+.sysp-mark { background: var(--warn-soft); color: inherit; border-radius: var(--r-1); outline: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
+.sysp-mark.on { background: color-mix(in srgb, var(--warn) 45%, transparent); outline-color: var(--warn); }
+
+@container (max-width: 640px) {
+  .sysp-body { grid-template-columns: minmax(0, 1fr); }
+  .sysp-outline { max-height: 160px; }
+}

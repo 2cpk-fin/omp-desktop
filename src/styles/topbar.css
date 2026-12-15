@@ -1,0 +1,53 @@
+/* 44px bar above the conversation. Empty areas drag the window.
+   container-type makes the bar a stacking context, so the bar itself sits above the toasts (z 40) to keep its menu on top. */
+.topbar {
+  container-type: inline-size;
+  position: relative;
+  z-index: 45;
+  display: flex; align-items: center; gap: var(--s-2);
+  flex: none; height: var(--topbar-h); min-width: 0;
+  padding: 0 var(--s-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-crumb { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; font-size: var(--fs-md); }
+.topbar-crumb .dot { margin: 0 2px; }
+.topbar-project { flex: none; max-width: 160px; color: var(--text-3); }
+.topbar-sep { color: var(--text-3); }
+.topbar-title {
+  flex: 0 1 auto; max-width: 360px; height: 26px; padding: 0 6px;
+  color: var(--text); font-weight: 500;
+  transition: background var(--fast);
+}
+.topbar-title:hover:not(:disabled) { background: var(--surface-2); }
+.topbar-title:active:not(:disabled) { background: var(--surface-3); }
+.topbar-title:disabled { opacity: 1; color: var(--text-2); }
+.topbar-title-input { width: 260px; min-width: 120px; flex: 0 1 auto; }
+
+.topbar-spacer { flex: 1 1 0; min-width: var(--s-2); align-self: stretch; }
+
+/* Extension statuses give up their width before anything else. */
+.topbar-statuses { display: flex; align-items: center; gap: var(--s-3); flex: 0 100 auto; min-width: 0; overflow: hidden; color: var(--text-3); font-size: var(--fs-sm); }
+.topbar-status { flex: 0 1 auto; max-width: 200px; }
+
+.topbar-goal { flex: 0 1 auto; min-width: 0; max-width: 220px; }
+.topbar-goal svg { color: var(--accent); }
+
+.topbar-ctx { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--text-2); font: 500 var(--fs-xs) / 1 var(--mono); }
+.topbar-meter { position: relative; width: 44px; height: 4px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
+.topbar-meter > span { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--accent); transition: width var(--med) var(--ease); }
+.topbar-ctx.warn { color: var(--warn); }
+.topbar-ctx.warn .topbar-meter > span { background: var(--warn); }
+
+.topbar-cost { flex: none; color: var(--text-2); font: 500 var(--fs-xs) / 1 var(--mono); }
+
+.topbar-actions { display: flex; align-items: center; gap: 2px; flex: none; }
+.topbar-anchor { position: relative; }
+.topbar-menu { top: calc(100% + 6px); right: 0; min-width: 240px; }
+.topbar-menu-icon { color: var(--text-3); }
+.menu-item:disabled .topbar-menu-icon { color: inherit; }
+
+/* Narrow center column: statuses go first, then cost, then the goal chip. */
+@container (max-width: 680px) { .topbar-statuses { display: none; } }
+@container (max-width: 560px) { .topbar-cost { display: none; } .topbar-project, .topbar-sep { display: none; } }
+@container (max-width: 480px) { .topbar-goal { display: none; } .topbar-meter { display: none; } }

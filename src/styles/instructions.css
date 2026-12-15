@@ -1,0 +1,10 @@
+/* Instructions section: instruction files, their status, add and trash controls. */
+.instr-note { color: var(--text-2); }
+.instr-anchor { position: relative; }
+.instr-anchor > .popover { right: 0; top: calc(100% + var(--s-1)); }
+.instr-confirm { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
+.instr-add-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: var(--s-2) var(--s-4); text-align: left; color: var(--text); }
+.instr-add-item > .truncate { max-width: 100%; }
+.instr-add-item:hover { background: var(--surface-2); }
+.instr-rule-form { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-2) var(--s-4); }
+.instr-rule-form .input { width: 200px; }

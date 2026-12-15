@@ -25,6 +25,24 @@ This is an unofficial community project. It is not made or endorsed by the omp a
 
 ## Install
 
+One command installs the app, and omp too when it is missing (omp 19.6.1, the release this app was tested with).
+
+macOS and Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/2cpk-fin/omp-desktop/main/install.sh | sh
+```
+
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/2cpk-fin/omp-desktop/main/install.ps1 | iex
+```
+
+An omp that is already installed is left as it is. The app was tested with omp 19.6.1; older releases may not work.
+
+### Install by hand
+
 1. Install omp and sign in once in a terminal:
 
    ```sh

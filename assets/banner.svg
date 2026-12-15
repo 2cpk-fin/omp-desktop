@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-label="OMP Desktop: a desktop app for the omp coding agent">
+  <rect width="1280" height="320" rx="24" fill="#0e0f11"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="23.5" fill="none" stroke="#26282d"/>
+  <g transform="translate(96 80)">
+    <rect width="160" height="160" rx="36" fill="#16181d" stroke="#2c2f36"/>
+    <path d="M42 53 L72 80 L42 107" fill="none" stroke="#7aa2f7" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="81" y="99" width="39" height="13" rx="6.5" fill="#e0af68"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="304" y="150" font-size="68" font-weight="700" fill="#f2f3f5" letter-spacing="-1.5">OMP Desktop</text>
+    <text x="306" y="200" font-size="26" fill="#9aa0aa">A desktop app for the omp coding agent</text>
+    <text x="306" y="244" font-size="18" fill="#6b717c" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">chat · files · terminals · settings · themes · skills · MCP</text>
+  </g>
+</svg>

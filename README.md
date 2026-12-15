@@ -1,4 +1,15 @@
-# OMP Desktop
+<p align="center">
+  <img src="assets/banner.svg" alt="OMP Desktop: a desktop app for the omp coding agent" width="100%">
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/2cpk-fin/omp-desktop" alt="Latest release"></a>
+  <a href="../../actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/2cpk-fin/omp-desktop/build.yml?branch=main" alt="Build status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/2cpk-fin/omp-desktop" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-informational" alt="Runs on macOS, Linux and Windows">
+</p>
+
+![The chat next to the file tree and a terminal](docs/screenshots/chat.webp)
 
 A desktop app for [omp](https://github.com/can1357/oh-my-pi), the terminal coding agent. It runs the `omp` you already have installed and gives it a window: chat, files, terminals, sessions and settings.
 
@@ -13,6 +24,13 @@ This is an unofficial community project. It is not made or endorsed by the omp a
 - Sign in to model providers and pick a model for each role.
 - Pick one of nine color themes, make your own, or import an omp terminal theme.
 - View and edit skills, instruction files such as `AGENTS.md`, and MCP servers. See the full system prompt omp sends.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Every omp setting with a label and an explanation](docs/screenshots/settings.webp) Every omp setting, explained | ![Nine built-in themes and your own](docs/screenshots/theme.webp) Built-in themes, or make your own |
+| ![The Parchment light theme](docs/screenshots/light.webp) Light themes too | |
 
 ## Platforms
 

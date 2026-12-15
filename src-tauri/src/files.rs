@@ -338,7 +338,7 @@ mod tests {
         fs::remove_dir_all(&root).unwrap();
         assert_eq!(projects.len(), 1);
         let p = &projects[0];
-        assert_eq!((p.path.as_str(), p.name.as_str(), p.sessions), (project.to_str().unwrap(), "my project", 2));
+        assert_eq!((p.path.as_str(), p.name.as_str(), p.sessions), (shown(&project).as_str(), "my project", 2));
         assert!(p.modified > 0);
     }
 }
